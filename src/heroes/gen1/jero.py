@@ -63,11 +63,11 @@ class JeroS2(HeroSkill):
 
 class JeroS3(HeroSkill):
     _mul_map = {
-        1: 0.05,
-        2: 0.10,
-        3: 0.15,
-        4: 0.20,
-        5: 0.25,
+        1: 0.06,
+        2: 0.12,
+        3: 0.18,
+        4: 0.24,
+        5: 0.30,
     }
 
     def get_mul(
@@ -81,7 +81,7 @@ class JeroS3(HeroSkill):
             return 0
 
         if stage is DamageStageTable.jero_s3:
-            if round_index >= 5 and (round_index - 1) % 4 in (0, 1):
+            if round_index >= 4 and round_index % 4 in (0, 1):
                 return self._mul_map[self.level]
 
         return 0

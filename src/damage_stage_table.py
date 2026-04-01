@@ -29,7 +29,7 @@ class DamageStageTable:
 
     jero_s1 = DamageStage.LETHALITY  # test_jero_jessie
     jero_s2 = DamageStage.ATTACK_UP  # test_jero_seo
-    jero_s3 = DamageStage.DAMAGE_DEALT_UP  # not tested, that's like impossible
+    jero_s3 = DamageStage.DAMAGE_DEALT_UP  # test_bear_jero
 
     # Not DAMAGE_DEALT_DOWN test_zinman_lumak
     # Not ATTACK_DOWN test_zinman_ling

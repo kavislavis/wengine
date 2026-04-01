@@ -7,6 +7,7 @@ from src.base import (
 )
 from src.fight import Fighter
 from src.fights.bear import bear_fight
+from src.heroes.gen1.jero import Jero
 from src.heroes.gen1.jessie import Jessie
 from src.troops import MarksmenT6, MarksmenT1
 
@@ -30,6 +31,7 @@ def test_bear_dmg1():
     kills = bear_fight(create_attacker=create_attacker)
     assert math.ceil(kills) == 21458
 
+
 def test_bear_dmg2():
     def create_attacker() -> Fighter:
         return Fighter(
@@ -48,3 +50,24 @@ def test_bear_dmg2():
 
     kills = bear_fight(create_attacker=create_attacker)
     assert math.ceil(kills) == 939
+
+
+def test_bear_jero():
+    def create_attacker() -> Fighter:
+        return Fighter(
+            army=Army(
+                infantry={},
+                lancers={},
+                marksmen={MarksmenT6: 10_000},
+            ),
+            bonus_score=Kinded[BaseStats](
+                infantry=BaseStats(215.5, 239.9, 123.0, 137.3),
+                lancers=BaseStats(136.8, 127.9, 115.5, 110.7),
+                marksmen=BaseStats(173.83, 146.2, 147.74, 120.5),
+            ),
+            heroes=(Jero(s1_lvl=3, s2_lvl=2, s3_lvl=2), None, None),
+        )
+
+    kills = bear_fight(create_attacker=create_attacker)
+    # Jero S3 multiplies with S1 & S2
+    assert math.ceil(kills) == 81762
