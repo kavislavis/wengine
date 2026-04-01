@@ -23,7 +23,7 @@ class MollyS1(HeroSkill):
         5: 0.50,
     }
 
-    def __init__(self, level: int, rng: SkillRng):
+    def __init__(self, level: int, rng: SkillRng = random):
         super().__init__(level, rng)
         self._activated = False
 
@@ -58,7 +58,7 @@ class MollyS2(HeroSkill):
         5: 0.50,
     }
 
-    def __init__(self, level: int, rng: SkillRng):
+    def __init__(self, level: int, rng: SkillRng = random):
         super().__init__(level, rng)
 
     def get_skill_kills(self, data: GetSkillKillsData) -> float:

@@ -1,5 +1,6 @@
 import math
 import random
+from typing import List
 
 from src.base import BaseStats, TroopKind, FightMode, WidgetBuff
 from src.hero import SSRHero
@@ -24,7 +25,7 @@ class GregS1(HeroSkill):
         5: 0.50,
     }
 
-    def __init__(self, level: int, rng: SkillRng):
+    def __init__(self, level: int, rng: SkillRng = random):
         super().__init__(level, rng)
         self._active_for = 0
 
@@ -44,7 +45,9 @@ class GregS1(HeroSkill):
         if data.stage is DamageStageTable.greg_s1:
             if data.mode == FightMode.CONVERGE:
                 # 1 - 0.8^3 = 0.488
-                return self._mul_map[self.level] * 0.488
+                chance = 1 - math.pow(0.8, min(data.round_index + 1, 3))
+
+                return self._mul_map[self.level] * chance
 
             if data.mode == FightMode.CONVERGE_BEAR:
                 return self._mul_map[self.level] * 0.2
@@ -60,9 +63,9 @@ class GregS2(HeroSkill):
     _triggered_last_turn: bool
 
     # for converging
-    _attacks_two_turns_ago: int
-    _attacks_last_turn: int
-    _attacks_this_turn: int
+    _attacks_two_turns_ago: List[float]
+    _attacks_last_turn: List[float]
+    _attacks_this_turn: List[float]
 
     _mul_map = {
         1: 0.10,
@@ -72,22 +75,22 @@ class GregS2(HeroSkill):
         5: 0.50,
     }
 
-    def __init__(self, level: int, rng: SkillRng):
+    def __init__(self, level: int, rng: SkillRng = random):
         super().__init__(level, rng)
         self._active_for = 0
         self._triggered_last_turn = False
 
-        self._attacks_two_turns_ago = 0
-        self._attacks_last_turn = 0
-        self._attacks_this_turn = 0
+        self._attacks_two_turns_ago = []
+        self._attacks_last_turn = []
+        self._attacks_this_turn = []
 
     def on_fight(self, data: OnFightData):
         self._active_for = 0
         self._triggered_last_turn = False
 
-        self._attacks_two_turns_ago = 0
-        self._attacks_last_turn = 0
-        self._attacks_this_turn = 0
+        self._attacks_two_turns_ago = []
+        self._attacks_last_turn = []
+        self._attacks_this_turn = []
 
     def on_new_round(self, data: OnNewRoundData):
         if self.level == 0:
@@ -102,13 +105,13 @@ class GregS2(HeroSkill):
 
         self._attacks_two_turns_ago = self._attacks_last_turn
         self._attacks_last_turn = self._attacks_this_turn
-        self._attacks_this_turn = 0
+        self._attacks_this_turn = []
 
     def on_attack(self, data: OnAttackData) -> bool:
         if self.level == 0:
             return False
 
-        self._attacks_this_turn += 1
+        self._attacks_this_turn.append(data.chance)
 
         if self._rng.random() < 0.2:
             self._activations += 1
@@ -122,8 +125,8 @@ class GregS2(HeroSkill):
 
         if data.stage is DamageStageTable.greg_s2:
             if data.mode == FightMode.CONVERGE:
-                triggers = self._attacks_two_turns_ago + self._attacks_last_turn
-                chance = 1 - math.pow(0.8, triggers)
+                chances = self._attacks_two_turns_ago + self._attacks_last_turn
+                chance = 1 - math.prod(1 - (p * 0.2) for p in chances)
                 return self._mul_map[self.level] * chance
 
             if self._active_for > 0:

@@ -1,5 +1,6 @@
 import math
 import random
+from typing import List
 
 from src.base import BaseStats, TroopKind, FightMode, WidgetBuff
 from src.hero import SSRHero
@@ -20,7 +21,7 @@ class MiaS1Curse(Curse):
     target: TroopKind
 
     # for converging
-    stacks: int
+    stacks: List[float]
 
     _mul_map = {
         1: 0.10,
@@ -30,27 +31,25 @@ class MiaS1Curse(Curse):
         5: 0.50,
     }
 
-    def __init__(self, level: int, target: TroopKind):
+    def __init__(self, level: int, target: TroopKind, chance: float):
         self.level = level
         self.target = target
-        self.stacks = 1
+        self.stacks = [chance]
 
     def get_mul(self, data: GetMulData) -> float:
-        if data.stage is DamageStageTable.mia_s1_curse:
-            for curse in data.curses[data.round_index]:
-                if isinstance(curse, MiaS1Curse) and curse.target == data.defender:
-                    if data.mode in (FightMode.CONVERGE, FightMode.CONVERGE_BEAR):
-                        triggers = curse.stacks
-                        chance = 1 - math.pow(0.5, triggers)
-                        return self._mul_map[curse.level] * chance
+        if data.stage is DamageStageTable.mia_s1_curse and self.target == data.defender:
+            if data.mode in (FightMode.CONVERGE, FightMode.CONVERGE_BEAR):
+                chance = 1 - math.prod(1 - (p * 0.5) for p in self.stacks)
+                # print("applied", data.attacker, "->", data.defender, self.stacks, chance)
+                return self._mul_map[self.level] * chance
 
-                    return self._mul_map[curse.level]
+            return self._mul_map[self.level]
 
         return 0
 
 
 class MiaS1(HeroSkill):
-    def __init__(self, level: int, rng: SkillRng):
+    def __init__(self, level: int, rng: SkillRng = random):
         super().__init__(level, rng)
 
     def on_attack(self, data: OnAttackData) -> bool:
@@ -67,10 +66,18 @@ class MiaS1(HeroSkill):
                     curse.level = max(self.level, curse.level)
 
                     # too lazy to add level-aware stacks
-                    curse.stacks += 1
+                    curse.stacks.append(data.chance)
+                    # print("added stack", data.kind, "->", data.target, curse.stacks)
                     return False
 
-            round_curses.append(MiaS1Curse(level=self.level, target=data.target))
+            # print("added curse", data.kind, "->", data.target, data.chance)
+            round_curses.append(
+                MiaS1Curse(
+                    level=self.level,
+                    target=data.target,
+                    chance=data.chance,
+                )
+            )
 
         return False
 
@@ -84,7 +91,7 @@ class MiaS2(HeroSkill):
         5: 0.50,
     }
 
-    def __init__(self, level: int, rng: SkillRng):
+    def __init__(self, level: int, rng: SkillRng = random):
         super().__init__(level, rng)
 
     def get_skill_kills(self, data: GetSkillKillsData) -> float:
@@ -121,7 +128,7 @@ class MiaS3(HeroSkill):
         5: 0.50,
     }
 
-    def __init__(self, level: int, rng: SkillRng):
+    def __init__(self, level: int, rng: SkillRng = random):
         super().__init__(level, rng)
         self._activated = False
 

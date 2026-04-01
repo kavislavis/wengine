@@ -55,7 +55,7 @@ class PhillyS2(HeroSkill):
         5: 1.00,
     }
 
-    def __init__(self, level: int, rng: SkillRng):
+    def __init__(self, level: int, rng: SkillRng = random):
         super().__init__(level, rng)
 
     def get_skill_kills(self, data: GetSkillKillsData) -> float:
@@ -92,7 +92,7 @@ class PhillyS3(HeroSkill):
         5: 0.50,
     }
 
-    def __init__(self, level: int, rng: SkillRng):
+    def __init__(self, level: int, rng: SkillRng = random):
         super().__init__(level, rng)
         self._activated = False
 

@@ -51,20 +51,20 @@ class LancersT7Skill(Skill):
     def get_preferred_target(self, data: GetPreferredTargetData) -> Kinded[int]:
         if data.attacker == TroopKind.LANCERS:
             if data.mode == FightMode.CONVERGE:
-                return Kinded[float](
+                return Kinded[int](
                     infantry=0,
                     lancers=0,
                     marksmen=20,
                 )
 
             if self._rng.random() < 0.2:
-                return Kinded[float](
+                return Kinded[int](
                     infantry=0,
                     lancers=0,
                     marksmen=100,
                 )
 
-        return Kinded[float](
+        return Kinded[int](
             infantry=0,
             lancers=0,
             marksmen=0,

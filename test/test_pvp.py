@@ -4,6 +4,7 @@ from typing import Optional
 from src.base import (
     Kinded,
     BaseStats,
+    FightMode, TroopKind,
 )
 from src.fighter import Fighter, Army
 from src.fights.pvp import pvp_fight
@@ -24,10 +25,10 @@ from src.heroes.gen2.flint import Flint
 from src.heroes.gen2.philly import Philly
 from src.heroes.gen3.greg import Greg
 from src.heroes.gen3.logan import Logan
-from src.heroes.gen3.mia import Mia
+from src.heroes.gen3.mia import Mia, MiaS1
 from src.heroes.gen4.ahmose import Ahmose
 from src.heroes.gen4.lynn import Lynn
-from src.skills import SkillRng, Skill
+from src.skills import SkillRng, Skill, GetPreferredTargetData
 from src.troop_skills import MarksmenT7Skill, LancersT7Skill
 from src.troops import (
     InfantryT1,
@@ -1304,7 +1305,7 @@ def test_ambusher():
         bonus_score=Kinded[BaseStats](
             infantry=BaseStats(),
             lancers=BaseStats(),
-            marksmen=BaseStats(96.9, 78.6, 30.9, 25.1),
+            marksmen=BaseStats(100, 100, 100, 100),
         ),
         heroes=(None, None, None),
     )
@@ -1313,15 +1314,77 @@ def test_ambusher():
         army=Army(
             infantry={InfantryT1: 100},
             lancers={LancersT9: 10_000},
-            marksmen={MarksmenT1: 70_000},
+            marksmen={MarksmenT1: 100},
         ),
         bonus_score=Kinded[BaseStats](
-            infantry=BaseStats(133.5, 157.8, 129.2, 147.4),
-            lancers=BaseStats(210.7, 185.8, 146.2, 122.9),
-            marksmen=BaseStats(247.4, 213.3, 151.9, 120.7),
+            infantry=BaseStats(100, 100, 100, 100),
+            lancers=BaseStats(100, 100, 100, 100),
+            marksmen=BaseStats(100, 100, 100, 100),
         ),
         heroes=(None, None, Seo(s1_lvl=3)),
     )
 
     set_ambusher_rng(attacker, _true_rng)
     report = pvp_fight(attacker, defender)
+
+    assert defender.infantry_left() == 100
+    assert defender.marksmen_left() < 100
+
+
+def test_ambusher_converging():
+    def create_attacker():
+        return Fighter(
+            army=Army(
+                infantry={},
+                lancers={LancersT8: 100},
+                marksmen={},
+            ),
+            bonus_score=Kinded[BaseStats](
+                infantry=BaseStats(),
+                lancers=BaseStats(),
+                marksmen=BaseStats(100, 100, 100, 100),
+            ),
+            heroes=(None, None, None),
+        )
+
+    def create_defender():
+        return Fighter(
+            army=Army(
+                infantry={InfantryT1: 100},
+                lancers={LancersT6: 20_000},
+                marksmen={MarksmenT1: 100},
+            ),
+            bonus_score=Kinded[BaseStats](
+                infantry=BaseStats(100, 100, 100, 100),
+                lancers=BaseStats(100, 100, 100, 100),
+                marksmen=BaseStats(100, 100, 100, 100),
+            ),
+            heroes=(None, None, None),
+        )
+
+    # Frontline
+    attacker = create_attacker()
+    set_ambusher_rng(attacker, _false_rng)
+    report = pvp_fight(attacker, create_defender(), mode=FightMode.NORMAL)
+
+    left_inf_frontline = report.left_defender.infantry
+    left_mm_frontline = report.left_defender.marksmen
+
+    # Ambusher
+    attacker = create_attacker()
+    set_ambusher_rng(attacker, _true_rng)
+    report = pvp_fight(attacker, create_defender(), mode=FightMode.NORMAL)
+
+    left_inf_ambush = report.left_defender.infantry
+    left_mm_ambush = report.left_defender.marksmen
+
+    # Converge
+    attacker = create_attacker()
+    set_ambusher_rng(attacker, _true_rng)
+    report = pvp_fight(attacker, create_defender(), mode=FightMode.CONVERGE)
+    left_inf_converged = report.left_defender.infantry
+    left_mm_converged = report.left_defender.marksmen
+
+    assert left_inf_ambush > left_inf_converged > left_inf_frontline
+    assert left_mm_frontline > left_mm_converged > left_mm_ambush
+

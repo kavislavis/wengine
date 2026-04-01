@@ -14,8 +14,8 @@ from src.skills import (
     GetPreferredTargetData,
 )
 
-# _dog_enabled = False
-_dog_enabled = True
+_dog_enabled = False
+# _dog_enabled = True
 
 
 def dog(*data):
@@ -211,6 +211,7 @@ def calculate_chanced_attack_kills(
 ) -> float:
     result = 0
 
+    # print(kind, "->", target, f"{attack_chance * 100:.2f}%")
     dog(kind, "->", target, f"{attack_chance * 100:.2f}%")
     skip_attack = attacker.skills.on_attack(
         OnAttackData(
@@ -229,6 +230,7 @@ def calculate_chanced_attack_kills(
     damage = attacker.power[kind].damage
     absorb = defender.power[target].absorption
     base_kills = effective_count * damage / absorb / 100
+    chanced_kills = base_kills * attack_chance
 
     dog(
         "\teffective count",
@@ -239,6 +241,8 @@ def calculate_chanced_attack_kills(
         absorb,
         "kills",
         base_kills,
+        "chanced",
+        chanced_kills
     )
 
     skill_kills = calculate_skill_kills(
@@ -249,7 +253,7 @@ def calculate_chanced_attack_kills(
         target=target,
         attacker_skills=attacker.skills,
         defender_skills=defender.skills,
-        base_kills=base_kills,
+        base_kills=chanced_kills,
         curses_on_attacker=curses_on_attacker,
         curses_on_defender=curses_on_defender,
     )

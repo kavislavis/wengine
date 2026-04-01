@@ -44,7 +44,7 @@ class ReinaS2(HeroSkill):
         5: 0.20,
     }
 
-    def __init__(self, level: int, rng: SkillRng):
+    def __init__(self, level: int, rng: SkillRng = random):
         super().__init__(level, rng)
 
     def get_mul(self, data: GetMulData) -> float:
@@ -71,7 +71,7 @@ class ReinaS3(HeroSkill):
         5: 1.00,
     }
 
-    def __init__(self, level: int, rng: SkillRng):
+    def __init__(self, level: int, rng: SkillRng = random):
         super().__init__(level, rng)
 
     def get_skill_kills(self, data: GetSkillKillsData) -> float:

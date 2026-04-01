@@ -10,8 +10,8 @@ from src.base import (
 from src.fight import Fighter, calculate_attack_kills
 from src.skills import OnNewRoundData, Curse
 
-# _dog_enabled = False
-_dog_enabled = True
+_dog_enabled = False
+# _dog_enabled = True
 
 
 def dog(*data):
@@ -58,6 +58,9 @@ def pvp_fight(
         # fatigue_mul = 1 - round_index / 10000
         fatigue_mul = 1
 
+        # print("")
+        # print("ATTACKER ATTACK")
+
         # attacker -> defender
         attacker_kills: List[Kinded[int]] = []
         for kind in TroopKind:
@@ -73,6 +76,9 @@ def pvp_fight(
             )
 
             attacker_kills.append(kills)
+
+        # print("")
+        # print("DEFENDER ATTACK")
 
         # defender -> attacker
         defender_kills: List[Kinded[int]] = []
