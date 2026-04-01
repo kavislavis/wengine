@@ -1,6 +1,6 @@
 from typing import List
 
-from src.base import StatMultipliers, TroopKind, BaseStats
+from src.base import TroopKind, BaseStats, WidgetBuff
 from src.skills import HeroSkill
 
 
@@ -10,6 +10,8 @@ class Hero:
 
     stats: BaseStats
     skills: List[HeroSkill]
+
+    max_stats: BaseStats
 
     def __init__(
         self,
@@ -21,12 +23,6 @@ class Hero:
 
     def s1(self) -> HeroSkill:
         return self.skills[0]
-
-    def rally_multipliers(self) -> StatMultipliers:
-        return StatMultipliers()
-
-    def garrison_multipliers(self) -> StatMultipliers:
-        return StatMultipliers()
 
 
 class SSRHero(Hero):
@@ -40,3 +36,5 @@ class SSRHero(Hero):
     ):
         super().__init__(skills, stats)
         self.widget_lvl = widget_lvl
+
+    def widget_buff(self) -> WidgetBuff: ...

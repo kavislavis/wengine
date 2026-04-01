@@ -1,3 +1,4 @@
+from src.base import WidgetBuff
 from src.skills import DamageStage
 
 
@@ -58,7 +59,9 @@ class DamageStageTable:
     alonso_s3 = DamageStage.SKILL_DAMAGE
 
     # GEN 3
-    logan_s1 = DamageStage.ATTACK_DOWN  # test_logan_ling
+    logan_s1 = (
+        DamageStage.ATTACK_DOWN
+    )  # test_logan_ling, todo YOYO: question: why Logan S1 affects only if there's infantry?
     logan_s2 = DamageStage.DAMAGE_TAKEN_DOWN  # test_logan_bahiti
     logan_s3 = DamageStage.HEALTH
 
@@ -94,6 +97,20 @@ class DamageStageTable:
     # bradley_s2 = DamageStage.TROOPS_DAMAGE_ABSORB  # wos nerds elandion
 
 
-# How to converge Mia?
-# Each attack just adds a stack ig, first stack gives 50%, 2nd 75%, 3rd 87.5%
-# Then in dmg application it just multiplies the full 50% by the stack mul (0.5/0.75/0.875)
+class WidgetBuffTable:
+    jero = WidgetBuff.RALLY_ATTACK
+    nat = WidgetBuff.RALLY_LETHALITY
+    molly = WidgetBuff.GARRISON_LETHALITY
+    zinman = WidgetBuff.GARRISON_ATTACK
+
+    flint = WidgetBuff.GARRISON_ATTACK
+    philly = WidgetBuff.GARRISON_HEALTH
+    alonso = WidgetBuff.RALLY_LETHALITY
+
+    logan = WidgetBuff.GARRISON_DEFENSE
+    mia = WidgetBuff.RALLY_ATTACK
+    greg = WidgetBuff.RALLY_HEALTH
+
+    ahmose = WidgetBuff.GARRISON_HEALTH
+    reina = WidgetBuff.RALLY_LETHALITY
+    lynn = WidgetBuff.GARRISON_LETHALITY

@@ -1,9 +1,9 @@
 import random
 
 from src.base import BaseStats, TroopKind, FightMode
-from src.damage_stage_table import DamageStageTable
 from src.hero import Hero
 from src.skills import HeroSkill, SkillRng, OnFightData, GetMulData
+from src.tables import DamageStageTable
 
 
 class BahitiS1(HeroSkill):
@@ -59,6 +59,7 @@ class BahitiS2(HeroSkill):
 class Bahiti(Hero):
     name = "Bahiti"
     kind = TroopKind.MARKSMEN
+    max_stats = BaseStats(140.11, 140.11)
 
     def __init__(
         self,

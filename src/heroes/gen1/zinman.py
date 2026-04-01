@@ -1,7 +1,7 @@
-from src.base import BaseStats, TroopKind
-from src.damage_stage_table import DamageStageTable
-from src.hero import Hero
+from src.base import BaseStats, TroopKind, WidgetBuff
+from src.hero import SSRHero
 from src.skills import HeroSkill, OnFightData, GetMulData
+from src.tables import DamageStageTable, WidgetBuffTable
 
 
 class ZinmanS1(HeroSkill):
@@ -49,15 +49,18 @@ class ZinmanS3(HeroSkill):
         return 0
 
 
-class Zinman(Hero):
+class Zinman(SSRHero):
     name = "Zinman"
     kind = TroopKind.MARKSMEN
+
+    max_stats = BaseStats(200.16, 200.16)
 
     def __init__(
         self,
         stats: BaseStats = BaseStats(),
         s1_lvl: int = 0,
         s3_lvl: int = 0,
+        widget_lvl: int = 0,
     ):
         s1 = ZinmanS1(s1_lvl)
         s3 = ZinmanS3(s3_lvl)
@@ -65,4 +68,8 @@ class Zinman(Hero):
         super().__init__(
             skills=[s1, s3],
             stats=stats,
+            widget_lvl=widget_lvl,
         )
+
+    def widget_buff(self) -> WidgetBuff:
+        return WidgetBuffTable.zinman

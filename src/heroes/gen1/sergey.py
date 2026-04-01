@@ -1,7 +1,7 @@
 from src.base import BaseStats, TroopKind
-from src.damage_stage_table import DamageStageTable
 from src.hero import Hero
 from src.skills import HeroSkill, OnFightData, GetMulData
+from src.tables import DamageStageTable
 
 
 class SergeyS1(HeroSkill):
@@ -53,6 +53,8 @@ class SergeyS2(HeroSkill):
 class Sergey(Hero):
     name = "Sergey"
     kind = TroopKind.INFANTRY
+
+    max_stats = BaseStats(140.11, 140.11)
 
     def __init__(
         self,

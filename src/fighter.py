@@ -1,8 +1,8 @@
 from dataclasses import dataclass
-from typing import Optional, Type
+from typing import Optional, Type, Literal
 
-from src.base import BaseStats, Kinded, TroopKind
-from src.hero import Hero
+from src.base import BaseStats, Kinded, TroopKind, StatMultipliers, WidgetBuff
+from src.hero import Hero, SSRHero
 from src.skills import SkillSet, Skill
 from src.troops import Troop
 
@@ -212,4 +212,108 @@ class Fighter:
                 f"{self.lancers_left():.3f}",
                 f"{self.marksmen_left():.3f}",
             ]
+        )
+
+    @staticmethod
+    def create_from(
+        mode: Literal["rally", "garrison"],
+        army: Army,
+        base_stats: Kinded[BaseStats],
+        heroes: Optional[tuple[Optional[Hero], Optional[Hero], Optional[Hero]]] = None,
+        joiners: Optional[
+            tuple[Optional[Hero], Optional[Hero], Optional[Hero], Optional[Hero]]
+        ] = None,
+        pet_buffs: StatMultipliers = StatMultipliers(),
+        pet_debuffs: StatMultipliers = StatMultipliers(),
+        city_buffs: StatMultipliers = StatMultipliers(),
+        city_debuffs: StatMultipliers = StatMultipliers(),
+    ):
+        if not heroes:
+            heroes: tuple[Optional[Hero], Optional[Hero], Optional[Hero]] = (
+                None,
+                None,
+                None,
+            )
+
+        for hero in heroes:
+            base_stats[hero.kind].attack_pct += hero.stats.attack_pct
+            base_stats[hero.kind].defense_pct += hero.stats.defense_pct
+
+        for kind in TroopKind:
+            base_stats[kind].attack_pct *= pet_buffs.attack_mul / pet_debuffs.attack_mul
+            base_stats[kind].defense_pct *= (
+                pet_buffs.defense_mul / pet_debuffs.defense_mul
+            )
+            base_stats[kind].lethality_pct *= (
+                pet_buffs.lethality_mul / pet_debuffs.lethality_mul
+            )
+            base_stats[kind].health_pct *= pet_buffs.health_mul / pet_debuffs.health_mul
+
+        for kind in TroopKind:
+            base_stats[kind].attack_pct *= (
+                city_buffs.attack_mul / city_debuffs.attack_mul
+            )
+            base_stats[kind].defense_pct *= (
+                city_buffs.defense_mul / city_debuffs.defense_mul
+            )
+            base_stats[kind].lethality_pct *= (
+                city_buffs.lethality_mul / city_debuffs.lethality_mul
+            )
+            base_stats[kind].health_pct *= (
+                city_buffs.health_mul / city_debuffs.health_mul
+            )
+
+        mul_map = {
+            0: 0.00,
+            1: 0.05,
+            2: 0.075,
+            3: 0.10,
+            4: 0.125,
+            5: 0.15,
+        }
+
+        for hero in heroes:
+            if isinstance(hero, SSRHero):
+                buff = hero.widget_buff()
+                mul = 1 + mul_map[hero.widget_lvl // 2]
+
+                if mode == "rally":
+                    if buff == WidgetBuff.RALLY_ATTACK:
+                        for kind in TroopKind:
+                            base_stats[kind].attack_pct *= mul
+
+                    if buff == WidgetBuff.RALLY_DEFENSE:
+                        for kind in TroopKind:
+                            base_stats[kind].defense_pct *= mul
+
+                    if buff == WidgetBuff.RALLY_LETHALITY:
+                        for kind in TroopKind:
+                            base_stats[kind].lethality_pct *= mul
+
+                    if buff == WidgetBuff.RALLY_HEALTH:
+                        for kind in TroopKind:
+                            base_stats[kind].health_pct *= mul
+
+                if mode == "garrison":
+                    if buff == WidgetBuff.GARRISON_ATTACK:
+                        for kind in TroopKind:
+                            base_stats[kind].attack_pct *= mul
+
+                    if buff == WidgetBuff.GARRISON_DEFENSE:
+                        for kind in TroopKind:
+                            base_stats[kind].defense_pct *= mul
+
+                    if buff == WidgetBuff.GARRISON_LETHALITY:
+                        for kind in TroopKind:
+                            base_stats[kind].lethality_pct *= mul
+
+                    if buff == WidgetBuff.GARRISON_HEALTH:
+                        for kind in TroopKind:
+                            base_stats[kind].health_pct *= mul
+
+        return Fighter(
+            army=army,
+            bonus_score=base_stats,
+            heroes=heroes,
+            joiners=joiners,
         )

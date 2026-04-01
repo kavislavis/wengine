@@ -1,8 +1,7 @@
 import random
 
-from src.base import BaseStats, TroopKind, FightMode
-from src.damage_stage_table import DamageStageTable
-from src.hero import Hero
+from src.base import BaseStats, TroopKind, FightMode, WidgetBuff
+from src.hero import SSRHero
 from src.skills import (
     HeroSkill,
     SkillRng,
@@ -11,6 +10,7 @@ from src.skills import (
     GetSkillKillsData,
     OnFightData,
 )
+from src.tables import DamageStageTable, WidgetBuffTable
 
 
 class MollyS1(HeroSkill):
@@ -108,9 +108,11 @@ class MollyS3(HeroSkill):
         return 0
 
 
-class Molly(Hero):
+class Molly(SSRHero):
     name = "Molly"
     kind = TroopKind.LANCERS
+
+    max_stats = BaseStats(200.16, 200.16)
 
     def __init__(
         self,
@@ -120,6 +122,7 @@ class Molly(Hero):
         s3_lvl: int = 0,
         s1_rng: SkillRng = random,
         s2_rng: SkillRng = random,
+        widget_lvl: int = 0,
     ):
         s1 = MollyS1(s1_lvl, s1_rng)
         s2 = MollyS2(s2_lvl, s2_rng)
@@ -128,4 +131,8 @@ class Molly(Hero):
         super().__init__(
             skills=[s1, s2, s3],
             stats=stats,
+            widget_lvl=widget_lvl,
         )
+
+    def widget_buff(self) -> WidgetBuff:
+        return WidgetBuffTable.molly

@@ -77,7 +77,7 @@ class BaseStats:
 
 @dataclass
 class StatMultipliers:
-    attack_muk: float = 1
+    attack_mul: float = 1
     defense_mul: float = 1
     lethality_mul: float = 1
     health_mul: float = 1
@@ -88,3 +88,15 @@ class BattleReport:
     total_rounds: int
     left_attacker: Kinded[float]
     left_defender: Kinded[float]
+
+
+class WidgetBuff(StrEnum):
+    RALLY_ATTACK = "rally_attack"
+    RALLY_DEFENSE = "rally_defense"
+    RALLY_LETHALITY = "rally_lethality"
+    RALLY_HEALTH = "rally_health"
+
+    GARRISON_ATTACK = "garrison_attack"
+    GARRISON_DEFENSE = "garrison_defense"
+    GARRISON_LETHALITY = "garrison_lethality"
+    GARRISON_HEALTH = "garrison_health"
