@@ -3,3 +3,6 @@ black
 isort
 
 pytest
+
+# For colored output
+rich

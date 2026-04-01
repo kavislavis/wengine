@@ -16,6 +16,10 @@ iniconfig==2.3.0
     # via pytest
 isort==7.0.0
     # via -r requirements.in
+markdown-it-py==4.0.0
+    # via rich
+mdurl==0.1.2
+    # via markdown-it-py
 mypy-extensions==1.1.0
     # via black
 packaging==25.0
@@ -32,7 +36,9 @@ platformdirs==4.5.1
 pluggy==1.6.0
     # via pytest
 pygments==2.19.2
-    # via pytest
+    # via
+    #   pytest
+    #   rich
 pyproject-hooks==1.2.0
     # via
     #   build
@@ -41,6 +47,8 @@ pytest==9.0.2
     # via -r requirements.in
 pytokens==0.3.0
     # via black
+rich==14.2.0
+    # via -r requirements.in
 wheel==0.45.1
     # via pip-tools
 
