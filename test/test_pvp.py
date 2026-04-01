@@ -23,6 +23,7 @@ from src.heroes.gen1.zinman import Zinman
 from src.heroes.gen2.alonso import Alonso
 from src.heroes.gen2.flint import Flint
 from src.heroes.gen2.philly import Philly
+from src.heroes.gen3.logan import Logan
 from src.troops import (
     InfantryT1,
     MarksmenT6,
@@ -846,14 +847,7 @@ def test_alonso_lumak():
             lancers=BaseStats(210.9, 186.0, 134.2, 110.9),
             marksmen=BaseStats(257.3, 223.2, 151.9, 120.7),
         ),
-        heroes=(
-            None,
-            Lumak(s1_lvl=3),
-            Alonso(
-                s2_lvl=2,
-                s2_rng=_true_rng,
-            ),
-        ),
+        heroes=(None, Lumak(s1_lvl=3), Alonso(s2_lvl=2, s2_rng=_true_rng)),
     )
 
     report = pvp_fight(attacker, defender)
@@ -888,13 +882,77 @@ def test_flint():
             lancers=BaseStats(64.3, 63.3, 19.8, 18.3),
             marksmen=BaseStats(154.3, 136.0, 60.7, 27.7),
         ),
-        heroes=(
-            None,
-            None,
-            Seo(s1_lvl=3),
-        ),
+        heroes=(None, None, Seo(s1_lvl=3)),
     )
 
     report = pvp_fight(attacker, defender)
     # Flint S1 & Infantry T1 skill multiply (993.946) and not add (994.038)
     assert math.ceil(report.left_defender.lancers) == 994
+
+
+def test_logan_ling():
+    attacker = Fighter(
+        army=Army(
+            infantry={},
+            lancers={},
+            marksmen={MarksmenT6: 1026},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(),
+            lancers=BaseStats(),
+            marksmen=BaseStats(96.9, 78.6, 30.9, 25.1),
+        ),
+        heroes=(None, None, None),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT1: 100},
+            lancers={LancersT9: 10_000},
+            marksmen={MarksmenT9: 70_000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(225.7, 250.1, 123.2, 141.4),
+            lancers=BaseStats(198.0, 173.1, 134.2, 110.9),
+            marksmen=BaseStats(181.0, 146.8, 151.9, 120.7),
+        ),
+        heroes=(Logan(s1_lvl=2, s2_lvl=2, s3_lvl=1), Ling(s1_lvl=3), None),
+    )
+
+    report = pvp_fight(attacker, defender)
+    # Logan S1 & Ling S1 add (86.965) and not multiply (87.069)
+    assert math.ceil(report.left_defender.infantry) == 87
+
+
+def test_logan_bahiti():
+    attacker = Fighter(
+        army=Army(
+            infantry={},
+            lancers={},
+            marksmen={MarksmenT6: 980},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(),
+            lancers=BaseStats(),
+            marksmen=BaseStats(96.9, 78.6, 30.9, 25.1),
+        ),
+        heroes=(None, None, None),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT1: 100},
+            lancers={LancersT9: 10_000},
+            marksmen={MarksmenT9: 70_000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(225.7, 250.1, 123.2, 141.4),
+            lancers=BaseStats(198.0, 173.1, 134.2, 110.9),
+            marksmen=BaseStats(181.0, 146.8, 151.9, 120.7),
+        ),
+        heroes=(Logan(s1_lvl=2, s2_lvl=2, s3_lvl=1), None, Bahiti(s1_lvl=4)),
+    )
+
+    report = pvp_fight(attacker, defender)
+    # Logan S2 & Bahiti S1 add (87.939) and not multiply (88.062)
+    assert math.ceil(report.left_defender.infantry) == 88

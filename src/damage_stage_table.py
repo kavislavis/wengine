@@ -37,7 +37,7 @@ class DamageStageTable:
     # Not TROOP_DEFENSE test_zinman
     zinman_s1_def = DamageStage.DEFENSE
     zinman_s1_hp = DamageStage.HEALTH  # test_zinman_patrick
-    zinman_s3 = DamageStage.LETHALITY  # not tested screw that it's expensive
+    zinman_s3 = DamageStage.LETHALITY
 
     nat_s1 = DamageStage.DAMAGE_TAKEN_DOWN  # test_nat_bahiti
     nat_s2 = DamageStage.ATTACK_UP  # test_nat_seo
@@ -55,9 +55,22 @@ class DamageStageTable:
     philly_s2 = DamageStage.SKILL_DAMAGE
     philly_s3 = DamageStage.DAMAGE_TAKEN_DOWN  # test_philly_bahiti
 
-    alonso_s1 = DamageStage.LETHALITY  # source: kavislavis
-    alonso_s2 = DamageStage.DAMAGE_DEALT_DOWN  # test with lumak please
+    alonso_s1 = DamageStage.LETHALITY  # source: kavislavis bear
+    alonso_s2 = DamageStage.DAMAGE_DEALT_DOWN  # test_alonso_lumak
     alonso_s3 = DamageStage.SKILL_DAMAGE
+
+    # GEN 3
+    logan_s1 = DamageStage.ATTACK_DOWN  # test_logan_ling
+    logan_s2 = DamageStage.DAMAGE_TAKEN_DOWN  # test_logan_bahiti
+    logan_s3 = DamageStage.HEALTH
+
+    mia_s1 = DamageStage.DAMAGE_TAKEN_UP
+    mia_s2 = DamageStage.SKILL_DAMAGE
+    mia_s3 = DamageStage.DAMAGE_TAKEN_DOWN
+
+    greg_s1 = DamageStage.DAMAGE_DEALT_UP  # test with flint
+    greg_s2 = DamageStage.DAMAGE_DEALT_DOWN  # test with lumak
+    greg_s3 = DamageStage.HEALTH
 
     # reina_s1 = DamageStage.NORMAL_DAMAGE_ABSORB
     #
@@ -67,3 +80,4 @@ class DamageStageTable:
     # wu_s3 = DamageStage.SKILL_DAMAGE_ABSORB
     #
     # bradley_s2 = DamageStage.TROOPS_DAMAGE_ABSORB  # wos nerds elandion
+
