@@ -21,6 +21,13 @@ class TroopsTruePower:
     absorption: float
 
 
+_dog_enabled = False
+
+def dog(*data):
+    if _dog_enabled:
+        print(*data)
+
+
 def calc_troops_true_power(
     units: dict[Troop, int],
     base_stats: BaseStats,
@@ -81,9 +88,6 @@ def calc_troops_true_power(
         true_dmg = 0
         true_absorb = 0
 
-    # print("total atk", total_dmg)
-    # print("true dmg", true_dmg)
-    # print("")
     return TroopsTruePower(damage=true_dmg, absorption=true_absorb)
 
 
@@ -231,7 +235,7 @@ def calculate_skill_kills(
     troop_dmg_mul = get_dmg_mul(DamageStage.TROOP_DAMAGE)
     troop_def_mul = get_def_mul(DamageStage.TROOP_DEFENSE)
     troop_kills = base_kills * troop_dmg_mul / troop_def_mul
-    print(
+    dog(
         "troop kills",
         troop_kills,
         "dmg",
@@ -244,7 +248,7 @@ def calculate_skill_kills(
     attack_down_mul = get_def_mul(DamageStage.ATTACK_DOWN)
     defense_mul = get_def_mul(DamageStage.DEFENSE)
     attack_kills = troop_kills * attack_up_mul / attack_down_mul / defense_mul
-    print(
+    dog(
         "atk kills",
         attack_kills,
         "atk up",
@@ -258,7 +262,7 @@ def calculate_skill_kills(
     leth_mul = get_dmg_mul(DamageStage.LETHALITY)
     health_mul = get_def_mul(DamageStage.HEALTH)
     base_leth_kills = attack_kills * leth_mul / health_mul
-    print(
+    dog(
         "leth kills",
         base_leth_kills,
         "dmg",
@@ -270,7 +274,7 @@ def calculate_skill_kills(
     dmg_dealt_up_mul = get_dmg_mul(DamageStage.DAMAGE_DEALT_UP)
     dmg_dealt_down_mul = get_def_mul(DamageStage.DAMAGE_DEALT_DOWN)
     dmg_dealt_kills = base_leth_kills * dmg_dealt_up_mul / dmg_dealt_down_mul
-    print(
+    dog(
         "dmg dealt kills",
         dmg_dealt_kills,
         "dmg",
@@ -282,7 +286,7 @@ def calculate_skill_kills(
     dmg_taken_up_mul = get_dmg_mul(DamageStage.DAMAGE_TAKEN_UP)
     dmg_taken_down_mul = get_def_mul(DamageStage.DAMAGE_TAKEN_DOWN)
     dmg_taken_kills = dmg_dealt_kills * dmg_taken_up_mul / dmg_taken_down_mul
-    print(
+    dog(
         "dmg taken kills",
         dmg_taken_kills,
         "dmg",
@@ -297,7 +301,7 @@ def calculate_skill_kills(
     normal_dmg_mul = get_dmg_mul(DamageStage.NORMAL_DAMAGE_UP)
     normal_def_mul = get_def_mul(DamageStage.NORMAL_DAMAGE_DOWN)
     normal_dmg_kills = dmg_taken_kills * normal_dmg_mul / normal_def_mul
-    print(
+    dog(
         "normal dmg kills",
         normal_dmg_kills,
         "dmg",
@@ -367,13 +371,18 @@ def calculate_attack_kills(
     # E.g. ambusher gives 20% chance to strike marksmen
     # so 20% of effective count goes to mm if present, 80% to frontline
 
-    print(kind, "->", target)
+    dog(kind, "->", target)
+    attacker.skills.on_attack(
+        round_index=round_index,
+        kind=kind,
+        target=target,
+    )
 
     damage = attacker.power[kind].damage
     absorb = defender.power[target].absorption
     base_kills = effective_count * damage / absorb / 100
 
-    print(
+    dog(
         "\teffective count",
         effective_count,
         "dmg",

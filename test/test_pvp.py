@@ -20,6 +20,7 @@ from src.heroes.gen1.patrick import Patrick
 from src.heroes.gen1.seo import Seo
 from src.heroes.gen1.sergey import Sergey
 from src.heroes.gen1.zinman import Zinman
+from src.heroes.gen2.alonso import Alonso
 from src.heroes.gen2.philly import Philly
 from src.troops import (
     InfantryT1,
@@ -30,6 +31,9 @@ from src.troops import (
     MarksmenT8,
     LancersT6,
     InfantryT9,
+    InfantryT6,
+    MarksmenT1,
+    InfantryT8,
 )
 
 
@@ -635,6 +639,7 @@ def test_zinman():
     # Zinman S1 & troop defense multiply (92.019) and not add (91.991)
     assert math.ceil(report.left_defender.infantry) == 93
 
+
 def test_zinman_patrick():
     attacker = Fighter(
         army=Army(
@@ -667,6 +672,7 @@ def test_zinman_patrick():
     report = pvp_fight(attacker, defender)
     # Zinman S1 & Patrick S1 add (62.909) and not multiply (63.147)
     assert math.ceil(report.left_defender.infantry) == 63
+
 
 def test_nat_bahiti():
     attacker = Fighter(
@@ -739,6 +745,7 @@ def test_nat_seo():
     # Nat S2 & Seo S1 add (75.077) and not multiply (74.778)
     assert math.ceil(report.left_defender.infantry) == 76
 
+
 def test_nat_jasser():
     attacker = Fighter(
         army=Army(
@@ -809,3 +816,45 @@ def test_philly_bahiti():
     report = pvp_fight(attacker, defender)
     # Philly S3 & Bahiti S1 add (84.663) and not multiply (85.151)
     assert math.ceil(report.left_defender.infantry) == 85
+
+
+def test_alonso_lumak():
+    attacker = Fighter(
+        army=Army(
+            infantry={InfantryT8: 13},
+            lancers={},
+            marksmen={MarksmenT6: 88},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(),
+            lancers=BaseStats(),
+            marksmen=BaseStats(96.949, 78.6, 27.149, 25.1),
+        ),
+        heroes=(None, None, None),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={},
+            lancers={},
+            marksmen={MarksmenT6: 2000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(135.5, 157.8, 123.2, 141.4),
+            lancers=BaseStats(210.9, 186.0, 134.2, 110.9),
+            marksmen=BaseStats(257.3, 223.2, 151.9, 120.7),
+        ),
+        heroes=(
+            None,
+            Lumak(s1_lvl=3),
+            Alonso(
+                s2_lvl=2,
+                s2_rng=_true_rng,
+            ),
+        ),
+    )
+
+    report = pvp_fight(attacker, defender)
+    # Alonso S2 & Lumak S1 add (1996.9833) and not multiply (1997.007)
+    assert report.total_rounds == 2
+    assert math.ceil(report.left_defender.marksmen) == 1997

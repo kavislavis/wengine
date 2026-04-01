@@ -8,6 +8,13 @@ from src.base import (
 from src.fight import Fighter, calculate_attack_kills
 
 
+_dog_enabled = True
+
+def dog(*data):
+    if _dog_enabled:
+        print(*data)
+
+
 def pvp_fight(attacker: Fighter, defender: Fighter):
     min_army_troops = min(attacker.army.troop_count(), defender.army.troop_count())
 
@@ -16,7 +23,7 @@ def pvp_fight(attacker: Fighter, defender: Fighter):
 
     round_index = 0
     while attacker.total_left() > 0 and defender.total_left() > 0:
-        print(
+        dog(
             f"round {round_index} |", attacker.troops_str(), "vs", defender.troops_str()
         )
 
@@ -62,16 +69,17 @@ def pvp_fight(attacker: Fighter, defender: Fighter):
             attacker.dead.lancers += kills.lancers * fatigue_mul
             attacker.dead.marksmen += kills.marksmen * fatigue_mul
 
-        print(f"dead round {round_index}", defender.dead)
-        print(f"dead round {round_index}", attacker.dead)
+        dog(f"dead round {round_index}", defender.dead)
+        dog(f"dead round {round_index}", attacker.dead)
 
         round_index += 1
-        print("")
+        dog("")
 
-    print("Attacker left", attacker.troops_str(), "total", attacker.total_left())
-    print("Defender left", defender.troops_str(), "total", defender.total_left())
+    dog("Attacker left", attacker.troops_str(), "total", attacker.total_left())
+    dog("Defender left", defender.troops_str(), "total", defender.total_left())
 
     return BattleReport(
+        total_rounds=round_index,
         left_attacker=attacker.kinded_left(),
         left_defender=defender.kinded_left(),
     )

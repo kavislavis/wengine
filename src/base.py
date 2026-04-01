@@ -112,6 +112,7 @@ class StatMultipliers:
 
 @dataclass
 class BattleReport:
+    total_rounds: int
     left_attacker: Kinded[float]
     left_defender: Kinded[float]
 
