@@ -1,9 +1,8 @@
 from src.base import (
     Kinded,
-    Army,
     BaseStats,
 )
-from src.fight import Fighter
+from src.fighter import Army, Fighter
 from src.fights.bear import bear_fight
 from src.heroes.gen1.seo import Seo
 from src.troops import MarksmenT6

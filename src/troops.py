@@ -1,4 +1,7 @@
-from src.base import Troop
+from dataclasses import dataclass, field
+from typing import Type
+
+from src.skills import Skill
 from src.troop_skills import InfantryT1Skill, LancersT1Skill, MarksmenT1Skill, InfantryT7Skill
 
 _inf_t1 = (InfantryT1Skill,)
@@ -6,6 +9,15 @@ _lnc_t1 = (LancersT1Skill,)
 _mm_t1 = (MarksmenT1Skill,)
 
 _inf_t7 = (InfantryT1Skill, InfantryT7Skill)
+
+@dataclass(frozen=True)
+class Troop:
+    attack: int
+    defense: int
+    lethality: int
+    health: int
+
+    skills: tuple[Type[Skill]] = field(default_factory=tuple)
 
 InfantryBear = Troop(attack=63, defense=10, lethality=10, health=83.344, skills=_inf_t1)
 

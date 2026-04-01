@@ -1,6 +1,7 @@
 from typing import List
 
-from src.base import HeroSkill, StatMultipliers, TroopKind, BaseStats
+from src.base import StatMultipliers, TroopKind, BaseStats
+from src.skills import HeroSkill
 
 
 class Hero:

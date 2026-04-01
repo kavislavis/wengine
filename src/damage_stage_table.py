@@ -1,4 +1,4 @@
-from src.base import DamageStage
+from src.skills import DamageStage
 
 
 class DamageStageTable:
@@ -64,7 +64,7 @@ class DamageStageTable:
     logan_s2 = DamageStage.DAMAGE_TAKEN_DOWN  # test_logan_bahiti
     logan_s3 = DamageStage.HEALTH
 
-    mia_s1 = DamageStage.DAMAGE_TAKEN_UP
+    mia_s1_curse = DamageStage.DAMAGE_TAKEN_UP
     mia_s2 = DamageStage.SKILL_DAMAGE
     mia_s3 = DamageStage.DAMAGE_TAKEN_DOWN
 

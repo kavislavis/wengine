@@ -1,8 +1,9 @@
 import random
 
-from src.base import HeroSkill, BaseStats, Kinded, DamageStage, TroopKind, SkillRng
+from src.base import BaseStats, Kinded, TroopKind
 from src.damage_stage_table import DamageStageTable
 from src.hero import Hero
+from src.skills import DamageStage, HeroSkill, SkillRng
 
 
 class GregS1(HeroSkill):

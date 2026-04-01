@@ -1,6 +1,7 @@
-from src.base import HeroSkill, BaseStats, Kinded, DamageStage, TroopKind
+from src.base import BaseStats, Kinded, TroopKind
 from src.damage_stage_table import DamageStageTable
 from src.hero import Hero
+from src.skills import DamageStage, HeroSkill
 
 
 class JasserS1(HeroSkill):

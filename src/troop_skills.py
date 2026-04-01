@@ -1,4 +1,5 @@
-from src.base import Skill, DamageStage, TroopKind
+from src.base import TroopKind
+from src.skills import Skill, DamageStage
 
 
 class InfantryT1Skill(Skill):
@@ -19,6 +20,7 @@ class InfantryT1Skill(Skill):
             return 0.1
 
         return 0
+
 
 class InfantryT7Skill(Skill):
     name = "Bands of Steel"
@@ -78,4 +80,3 @@ class MarksmenT1Skill(Skill):
             return 0.1
 
         return 0
-

@@ -2,11 +2,9 @@ import math
 
 from src.base import (
     Kinded,
-    Army,
     BaseStats,
-    SkillRng,
 )
-from src.fight import Fighter
+from src.fighter import Fighter, Army
 from src.fights.pvp import pvp_fight
 from src.heroes.gen1.bahiti import Bahiti
 from src.heroes.gen1.jasser import Jasser
@@ -25,6 +23,7 @@ from src.heroes.gen2.flint import Flint
 from src.heroes.gen2.philly import Philly
 from src.heroes.gen3.greg import Greg
 from src.heroes.gen3.logan import Logan
+from src.skills import SkillRng
 from src.troops import (
     InfantryT1,
     MarksmenT6,
