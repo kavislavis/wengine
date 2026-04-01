@@ -25,6 +25,7 @@ from src.heroes.gen3.greg import Greg
 from src.heroes.gen3.logan import Logan
 from src.heroes.gen3.mia import Mia
 from src.heroes.gen4.ahmose import Ahmose
+from src.heroes.gen4.lynn import Lynn
 from src.skills import SkillRng
 from src.troops import (
     InfantryT1,
@@ -431,7 +432,7 @@ def test_molly_bahiti():
     assert math.ceil(report.left_defender.infantry) == 83
 
 
-def test_jero_jessie():
+def test_jero_jasser():
     attacker = Fighter(
         army=Army(
             infantry={},
@@ -1106,3 +1107,78 @@ def test_ahmose_2():
     # 2. Applying it every 4th attack, but the next attack after pause doesn't count
     # This ensures it's the latter
     assert attacker.heroes[0].skills[0].activations() == 2
+
+
+def test_lynn_jessie():
+    attacker = Fighter(
+        army=Army(
+            infantry={},
+            lancers={},
+            marksmen={MarksmenT6: 42},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(),
+            lancers=BaseStats(),
+            marksmen=BaseStats(298.6, 264.5, 151.9, 120.7),
+        ),
+        heroes=(
+            None,
+            Jessie(s1_lvl=5, s2_lvl=5),
+            Lynn(s1_lvl=2, s2_lvl=2, s3_lvl=2, s1_rng=_true_rng),
+        ),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT1: 100},
+            lancers={LancersT8: 20_000},
+            marksmen={MarksmenT8: 25_000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(64.3, 80.1, 18.3, 31.3),
+            lancers=BaseStats(109.9, 108.9, 23.4, 18.3),
+            marksmen=BaseStats(154.3, 136.0, 70.9, 27.7),
+        ),
+        heroes=(None, None, Seo(s1_lvl=3)),
+    )
+
+    report = pvp_fight(attacker, defender)
+    # Lynn S1 & Jessie S1 add (85.341) and not multiply (84.836)
+    assert math.ceil(report.left_defender.infantry) == 86
+
+
+def test_lynn():
+    attacker = Fighter(
+        army=Army(
+            infantry={},
+            lancers={},
+            marksmen={MarksmenT6: 3500},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(),
+            lancers=BaseStats(),
+            marksmen=BaseStats(298.6, 264.5, 151.9, 120.7),
+        ),
+        heroes=(
+            None,
+            None,
+            Lynn(s1_lvl=2, s2_lvl=2, s3_lvl=2, s1_rng=_true_rng),
+        ),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT1: 100},
+            lancers={LancersT8: 20_000},
+            marksmen={MarksmenT8: 25_000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(64.3, 80.1, 18.3, 31.3),
+            lancers=BaseStats(109.9, 108.9, 23.4, 18.3),
+            marksmen=BaseStats(154.3, 136.0, 70.9, 27.7),
+        ),
+        heroes=(None, None, Seo(s1_lvl=3)),
+    )
+
+    report = pvp_fight(attacker, defender)
+    assert attacker.heroes[2].skills[2].activations() == 2

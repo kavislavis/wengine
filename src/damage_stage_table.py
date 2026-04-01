@@ -27,7 +27,7 @@ class DamageStageTable:
     molly_s2 = DamageStage.SKILL_DAMAGE  # test_molly
     molly_s3 = DamageStage.LETHALITY  # test_molly_jasser
 
-    jero_s1 = DamageStage.LETHALITY  # test_jero_jessie
+    jero_s1 = DamageStage.LETHALITY  # test_jero_jasser
     jero_s2 = DamageStage.ATTACK_UP  # test_jero_seo
     jero_s3 = DamageStage.DAMAGE_DEALT_UP  # test_bear_jero, test_bear_jero_flint
 
@@ -80,8 +80,8 @@ class DamageStageTable:
     reina_s2_dodge = DamageStage.DODGE_NORMAL_DAMAGE
     reina_s3 = DamageStage.SKILL_DAMAGE
 
-    lynn_s1 = DamageStage.DAMAGE_DEALT_UP
-    lynn_s2 = DamageStage.DAMAGE_DEALT_DOWN
+    lynn_s1 = DamageStage.LETHALITY  # test_lynn_jessie
+    lynn_s2 = DamageStage.DAMAGE_DEALT_DOWN  # test with lumak please
     lynn_s3 = DamageStage.ATTACK_UP
 
     # reina_s1 = DamageStage.NORMAL_DAMAGE_ABSORB
