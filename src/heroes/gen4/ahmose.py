@@ -104,6 +104,7 @@ class AhmoseS2(HeroSkill):
 class AhmoseS3(HeroSkill):
     _active_for: int
     _target: TroopKind
+    _next_turn_target: TroopKind
     _triggered_last_turn: bool
 
     _inf_map = {
@@ -125,10 +126,13 @@ class AhmoseS3(HeroSkill):
         super().__init__(level)
         self._active_for = 0
         self._target = TroopKind.INFANTRY
+        self._next_turn_target = TroopKind.INFANTRY
         self._triggered_last_turn = False
 
     def on_fight(self, data: OnFightData):
         self._active_for = 0
+        self._target = TroopKind.INFANTRY
+        self._next_turn_target = TroopKind.INFANTRY
         self._triggered_last_turn = False
 
     def on_new_round(self, data: OnNewRoundData):
@@ -139,6 +143,7 @@ class AhmoseS3(HeroSkill):
 
         if self._triggered_last_turn:
             self._active_for = 1
+            self._target = self._next_turn_target
 
         self._triggered_last_turn = False
 
@@ -149,6 +154,7 @@ class AhmoseS3(HeroSkill):
         if data.kind == TroopKind.INFANTRY:
             self._activations += 1
             self._target = data.target
+            self._next_turn_target = data.target
             self._triggered_last_turn = True
 
         return False
