@@ -64,6 +64,8 @@ InfantryT10 = Troop(attack=472, defense=10, lethality=10, health=1416, skills=_i
 LancersT10 = Troop(attack=1416, defense=10, lethality=10, health=472, skills=_lnc_t7)
 MarksmenT10 = Troop(attack=1888, defense=10, lethality=10, health=354, skills=_mm_t7)
 
+InfantryT6FC2 = Troop(attack=265, defense=10, lethality=10, health=797)
+
 # {
 #     "infantry_t1": {
 #         "id": "infantry_t1",
