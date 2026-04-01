@@ -23,6 +23,7 @@ from src.heroes.gen2.flint import Flint
 from src.heroes.gen2.philly import Philly
 from src.heroes.gen3.greg import Greg
 from src.heroes.gen3.logan import Logan
+from src.heroes.gen3.mia import Mia
 from src.skills import SkillRng
 from src.troops import (
     InfantryT1,
@@ -988,3 +989,48 @@ def test_greg_flint():
     report = pvp_fight(attacker, defender)
     # Greg S1 & Flint S1 add (99.014) and not multiply (98.965)
     assert math.ceil(report.left_defender.infantry) == 100
+
+
+def test_mia():
+    attacker = Fighter(
+        army=Army(
+            infantry={},
+            lancers={},
+            marksmen={MarksmenT6: 400},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(),
+            lancers=BaseStats(),
+            marksmen=BaseStats(181.0, 146.8, 151.9, 120.7),
+        ),
+        heroes=(
+            None,
+            Mia(
+                s1_lvl=4,
+                s2_lvl=4,
+                s3_lvl=4,
+                s1_rng=_true_rng,
+                s2_rng=_false_rng,
+                s3_rng=_false_rng,
+            ),
+            None,
+        ),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT1: 100},
+            lancers={LancersT8: 20_000},
+            marksmen={MarksmenT8: 25_000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(103.3, 119.0, 18.3, 31.3),
+            lancers=BaseStats(64.3, 63.3, 23.4, 18.3),
+            marksmen=BaseStats(154.3, 136.0, 65.5, 27.7),
+        ),
+        heroes=(None, None, Seo(s1_lvl=3)),
+    )
+
+    report = pvp_fight(attacker, defender)
+    # Nothing gets proven here, just a test for Mia S1 working correctly
+    assert math.ceil(report.left_defender.infantry) == 2
