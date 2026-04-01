@@ -36,9 +36,6 @@ class MollyS1(HeroSkill):
         if self.level == 0:
             return 0
 
-        if data.mode == FightMode.CONVERGE:
-            return self._mul_map[self.level] * 0.4
-
         if data.stage is DamageStageTable.molly_s1:
             if data.mode == FightMode.CONVERGE:
                 return self._mul_map[self.level] * 0.4
