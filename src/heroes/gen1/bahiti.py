@@ -1,4 +1,6 @@
 import random
+from collections import defaultdict
+from typing import Any, List
 
 from src.base import BaseStats, Kinded, TroopKind
 from src.damage_stage_table import DamageStageTable
@@ -25,6 +27,7 @@ class BahitiS1(HeroSkill):
         stage: DamageStage,
         attacker: TroopKind,
         defender: TroopKind,
+        curses: defaultdict[int, List[Any]],
     ) -> float:
         if self.level == 0:
             return 0
@@ -53,6 +56,7 @@ class BahitiS2(HeroSkill):
         stage: DamageStage,
         attacker: TroopKind,
         defender: TroopKind,
+        curses: defaultdict[int, List[Any]],
     ) -> float:
         if self.level == 0:
             return 0

@@ -1,3 +1,6 @@
+from collections import defaultdict
+from typing import Any, List
+
 from src.base import TroopKind
 from src.skills import Skill, DamageStage
 
@@ -11,6 +14,7 @@ class InfantryT1Skill(Skill):
         stage: DamageStage,
         attacker: TroopKind,
         defender: TroopKind,
+        curses: defaultdict[int, List[Any]],
     ):
         if (
             stage == DamageStage.TROOP_DAMAGE
@@ -31,6 +35,7 @@ class InfantryT7Skill(Skill):
         stage: DamageStage,
         attacker: TroopKind,
         defender: TroopKind,
+        curses: defaultdict[int, List[Any]],
     ):
         if (
             stage == DamageStage.TROOP_DEFENSE
@@ -51,6 +56,7 @@ class LancersT1Skill(Skill):
         stage: DamageStage,
         attacker: TroopKind,
         defender: TroopKind,
+        curses: defaultdict[int, List[Any]],
     ):
         if (
             stage == DamageStage.TROOP_DAMAGE
@@ -71,6 +77,7 @@ class MarksmenT1Skill(Skill):
         stage: DamageStage,
         attacker: TroopKind,
         defender: TroopKind,
+        curses: defaultdict[int, List[Any]],
     ):
         if (
             stage == DamageStage.TROOP_DAMAGE

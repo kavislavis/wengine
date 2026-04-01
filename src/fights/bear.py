@@ -1,7 +1,9 @@
-from typing import Callable
+from collections import defaultdict
+from typing import Callable, List, Any
 
-from src.base import TroopKind, Army, Kinded, BaseStats
-from src.fight import Fighter, calculate_attack_kills
+from src.base import TroopKind, Kinded, BaseStats
+from src.fight import calculate_attack_kills
+from src.fighter import Army, Fighter
 from src.troops import InfantryBear
 
 
@@ -26,6 +28,9 @@ def bear_fight(
     create_attacker: Callable[[], Fighter],
     rounds: int = 10,
 ):
+    curses_on_attacker: defaultdict[int, List[Any]] = defaultdict(list)
+    curses_on_defender: defaultdict[int, List[Any]] = defaultdict(list)
+
     total_kills = 0
     for round_index in range(rounds):
         attacker = create_attacker()
@@ -40,8 +45,16 @@ def bear_fight(
             f"round {round_index} |", attacker.troops_str(), "vs", defender.troops_str()
         )
 
-        attacker.skills.on_new_round(round_index, attacker.kinded_left())
-        defender.skills.on_new_round(round_index, defender.kinded_left())
+        attacker.skills.on_new_round(
+            round_index=round_index,
+            troop_count=attacker.kinded_left(),
+            curses=curses_on_defender,
+        )
+        defender.skills.on_new_round(
+            round_index=round_index,
+            troop_count=defender.kinded_left(),
+            curses=curses_on_attacker,
+        )
 
         # fatigue_mul = 1 - round_index / 10000
         fatigue_mul = 1
@@ -55,6 +68,8 @@ def bear_fight(
                 attacker=attacker,
                 defender=defender,
                 min_army_troops=min_army_troops,
+                curses_on_attacker=curses_on_attacker,
+                curses_on_defender=curses_on_defender,
             )
 
             round_kills += kills.infantry * fatigue_mul

@@ -1,4 +1,6 @@
 import random
+from collections import defaultdict
+from typing import Any, List
 
 from src.base import BaseStats, Kinded, TroopKind
 from src.damage_stage_table import DamageStageTable
@@ -20,7 +22,12 @@ class GregS1(HeroSkill):
         super().__init__(level, rng)
         self._active_for = 0
 
-    def on_new_round(self, round_index: int, troop_count: Kinded[int]):
+    def on_new_round(
+        self,
+        round_index: int,
+        troop_count: Kinded[int],
+        curses: defaultdict[int, List[Any]],
+    ):
         self._active_for = max(0, self._active_for - 1)
 
         if self._rng.random() < 0.2:
@@ -32,6 +39,7 @@ class GregS1(HeroSkill):
         stage: DamageStage,
         attacker: TroopKind,
         defender: TroopKind,
+        curses: defaultdict[int, List[Any]],
     ) -> float:
         if self.level == 0:
             return 0
@@ -59,7 +67,12 @@ class GregS2(HeroSkill):
         self._active_for = 0
         self._triggered_last_turn = False
 
-    def on_new_round(self, round_index: int, troop_count: Kinded[int]):
+    def on_new_round(
+        self,
+        round_index: int,
+        troop_count: Kinded[int],
+        curses: defaultdict[int, List[Any]],
+    ):
         if self.level == 0:
             return
 
@@ -70,7 +83,13 @@ class GregS2(HeroSkill):
 
         self._triggered_last_turn = False
 
-    def on_attack(self, round_index: int, kind: TroopKind, target: TroopKind):
+    def on_attack(
+        self,
+        round_index: int,
+        kind: TroopKind,
+        target: TroopKind,
+        curses: defaultdict[int, List[Any]],
+    ):
         if self.level == 0:
             return
 
@@ -84,6 +103,7 @@ class GregS2(HeroSkill):
         stage: DamageStage,
         attacker: TroopKind,
         defender: TroopKind,
+        curses: defaultdict[int, List[Any]],
     ) -> float:
         if self.level == 0:
             return 0
@@ -113,6 +133,7 @@ class GregS3(HeroSkill):
         stage: DamageStage,
         attacker: TroopKind,
         defender: TroopKind,
+        curses: defaultdict[int, List[Any]],
     ) -> float:
         if self.level == 0:
             return 0

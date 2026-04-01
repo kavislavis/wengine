@@ -1,4 +1,5 @@
-from typing import List
+from collections import defaultdict
+from typing import List, Any
 
 from src.base import (
     Kinded,
@@ -9,6 +10,7 @@ from src.fight import Fighter, calculate_attack_kills
 
 
 _dog_enabled = True
+
 
 def dog(*data):
     if _dog_enabled:
@@ -21,14 +23,25 @@ def pvp_fight(attacker: Fighter, defender: Fighter):
     attacker.skills.on_fight(attacker.kinded_left())
     defender.skills.on_fight(defender.kinded_left())
 
+    curses_on_attacker: defaultdict[int, List[Any]] = defaultdict(list)
+    curses_on_defender: defaultdict[int, List[Any]] = defaultdict(list)
+
     round_index = 0
     while attacker.total_left() > 0 and defender.total_left() > 0:
         dog(
             f"round {round_index} |", attacker.troops_str(), "vs", defender.troops_str()
         )
 
-        attacker.skills.on_new_round(round_index, attacker.kinded_left())
-        defender.skills.on_new_round(round_index, defender.kinded_left())
+        attacker.skills.on_new_round(
+            round_index=round_index,
+            troop_count=attacker.kinded_left(),
+            curses=curses_on_defender,
+        )
+        defender.skills.on_new_round(
+            round_index=round_index,
+            troop_count=defender.kinded_left(),
+            curses=curses_on_attacker,
+        )
 
         # fatigue_mul = 1 - round_index / 10000
         fatigue_mul = 1
@@ -42,6 +55,8 @@ def pvp_fight(attacker: Fighter, defender: Fighter):
                 attacker=attacker,
                 defender=defender,
                 min_army_troops=min_army_troops,
+                curses_on_attacker=curses_on_attacker,
+                curses_on_defender=curses_on_defender,
             )
 
             attacker_kills.append(kills)
@@ -55,6 +70,8 @@ def pvp_fight(attacker: Fighter, defender: Fighter):
                 attacker=defender,
                 defender=attacker,
                 min_army_troops=min_army_troops,
+                curses_on_attacker=curses_on_defender,
+                curses_on_defender=curses_on_attacker,
             )
 
             defender_kills.append(kills)

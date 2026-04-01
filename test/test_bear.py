@@ -1,11 +1,7 @@
 import math
 
-from src.base import (
-    Kinded,
-    Army,
-    BaseStats,
-)
-from src.fight import Fighter
+from src.base import BaseStats, Kinded
+from src.fighter import Army, Fighter
 from src.fights.bear import bear_fight
 from src.heroes.gen1.jero import Jero
 from src.heroes.gen1.jessie import Jessie

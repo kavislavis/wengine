@@ -1,4 +1,6 @@
 import random
+from collections import defaultdict
+from typing import Any, List
 
 from src.base import BaseStats, Kinded, TroopKind
 from src.damage_stage_table import DamageStageTable
@@ -32,6 +34,7 @@ class PhillyS1(HeroSkill):
         stage: DamageStage,
         attacker: TroopKind,
         defender: TroopKind,
+        curses: defaultdict[int, List[Any]],
     ) -> float:
         if self.level == 0:
             return 0
@@ -65,6 +68,7 @@ class PhillyS2(HeroSkill):
         defender: TroopKind,
         base_kills: float,
         coef: float,
+        curses: defaultdict[int, List[Any]],
     ) -> float:
         if self.level == 0:
             return 0
@@ -96,7 +100,12 @@ class PhillyS3(HeroSkill):
         super().__init__(level, rng)
         self._activated = False
 
-    def on_new_round(self, round_index: int, troop_count: Kinded[int]):
+    def on_new_round(
+        self,
+        round_index: int,
+        troop_count: Kinded[int],
+        curses: defaultdict[int, List[Any]],
+    ):
         self._activated = self._rng.random() < 0.4
         if self._activated:
             self._activations += 1
@@ -107,6 +116,7 @@ class PhillyS3(HeroSkill):
         stage: DamageStage,
         attacker: TroopKind,
         defender: TroopKind,
+        curses: defaultdict[int, List[Any]],
     ) -> float:
         if self.level == 0:
             return 0

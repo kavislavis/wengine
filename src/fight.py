@@ -1,5 +1,6 @@
 import math
-from typing import Optional
+from collections import defaultdict
+from typing import Optional, Any, List
 
 from src.base import Kinded, TroopKind
 from src.fighter import Fighter
@@ -13,7 +14,6 @@ def dog(*data):
         print(*data)
 
 
-
 def calculate_skill_kills(
     round_index: int,
     kind: TroopKind,
@@ -21,6 +21,8 @@ def calculate_skill_kills(
     attacker_skills: SkillSet,
     defender_skills: SkillSet,
     base_kills: float,
+    curses_on_attacker: defaultdict[int, List[Any]],
+    curses_on_defender: defaultdict[int, List[Any]],
 ) -> float:
     def get_dmg_mul(stage: DamageStage) -> float:
         return attacker_skills.get_mul(
@@ -28,6 +30,7 @@ def calculate_skill_kills(
             stage=stage,
             attacker=kind,
             defender=target,
+            curses=curses_on_defender,
         )
 
     def get_def_mul(stage: DamageStage) -> float:
@@ -36,6 +39,7 @@ def calculate_skill_kills(
             stage=stage,
             attacker=kind,
             defender=target,
+            curses=curses_on_attacker,
         )
 
     # Troops skills e.g. mm increased damage to inf
@@ -102,7 +106,29 @@ def calculate_skill_kills(
         dmg_taken_down_mul,
     )
 
-    # Now we separate into two branches: normal damage and skill damage
+    # Now we separate into two branches: normal damage and skill damage.
+    # Skill damage goes first according to how Gwen S1 works
+
+    def get_skill_kills(stage: DamageStage, coef: float) -> float:
+        return attacker_skills.get_skill_kills(
+            round_index=round_index,
+            stage=stage,
+            attacker=kind,
+            defender=target,
+            base_kills=dmg_taken_kills,
+            coef=coef,
+            curses=curses_on_defender,
+        )
+
+    # Compute skill damage multipliers
+    skill_dmg_mul = get_dmg_mul(DamageStage.SKILL_DAMAGE_UP)
+    skill_def_mul = get_def_mul(DamageStage.SKILL_DAMAGE_DOWN)
+    skill_dmg_coef = skill_dmg_mul / skill_def_mul
+
+    skill_kills = get_skill_kills(
+        stage=DamageStage.SKILL_DAMAGE,
+        coef=skill_dmg_coef,
+    )
 
     # Normal damage multipliers
     normal_dmg_mul = get_dmg_mul(DamageStage.NORMAL_DAMAGE_UP)
@@ -115,26 +141,6 @@ def calculate_skill_kills(
         normal_dmg_mul,
         "def",
         normal_def_mul,
-    )
-
-    def get_skill_kills(stage: DamageStage, coef: float) -> float:
-        return attacker_skills.get_skill_kills(
-            round_index=round_index,
-            stage=stage,
-            attacker=kind,
-            defender=target,
-            base_kills=dmg_taken_kills,
-            coef=coef,
-        )
-
-    # Compute skill damage multipliers
-    skill_dmg_mul = get_dmg_mul(DamageStage.SKILL_DAMAGE_UP)
-    skill_def_mul = get_def_mul(DamageStage.SKILL_DAMAGE_DOWN)
-    skill_dmg_coef = skill_dmg_mul / skill_def_mul
-
-    skill_kills = get_skill_kills(
-        stage=DamageStage.SKILL_DAMAGE,
-        coef=skill_dmg_coef,
     )
 
     total_damage_kills = normal_dmg_kills + skill_kills
@@ -158,6 +164,8 @@ def calculate_attack_kills(
     attacker: Fighter,
     defender: Fighter,
     min_army_troops: int,
+    curses_on_attacker: defaultdict[int, List[Any]],
+    curses_on_defender: defaultdict[int, List[Any]],
 ) -> Kinded[int]:
     result = Kinded[int](infantry=0, lancers=0, marksmen=0)
 
@@ -183,6 +191,7 @@ def calculate_attack_kills(
         round_index=round_index,
         kind=kind,
         target=target,
+        curses=curses_on_defender,
     )
 
     damage = attacker.power[kind].damage
@@ -207,6 +216,8 @@ def calculate_attack_kills(
         attacker_skills=attacker.skills,
         defender_skills=defender.skills,
         base_kills=base_kills,
+        curses_on_attacker=curses_on_attacker,
+        curses_on_defender=curses_on_defender,
     )
 
     result[target] += skill_kills

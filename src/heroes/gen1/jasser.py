@@ -1,3 +1,6 @@
+from collections import defaultdict
+from typing import Any, List
+
 from src.base import BaseStats, Kinded, TroopKind
 from src.damage_stage_table import DamageStageTable
 from src.hero import Hero
@@ -23,6 +26,7 @@ class JasserS1(HeroSkill):
         stage: DamageStage,
         attacker: TroopKind,
         defender: TroopKind,
+        curses: defaultdict[int, List[Any]],
     ) -> float:
         if self.level == 0:
             return 0

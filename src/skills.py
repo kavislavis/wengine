@@ -1,6 +1,7 @@
 import random
+from collections import defaultdict
 from enum import StrEnum
-from typing import Protocol, List, Optional
+from typing import Protocol, List, Optional, Any
 
 from src.base import Kinded, TroopKind
 
@@ -58,7 +59,12 @@ class Skill:
     def on_fight(self, troop_count: Kinded[int]):
         pass
 
-    def on_new_round(self, round_index: int, troop_count: Kinded[int]):
+    def on_new_round(
+        self,
+        round_index: int,
+        troop_count: Kinded[int],
+        curses: defaultdict[int, List[Any]],
+    ):
         pass
 
     def get_preferred_target(self, attacker: TroopKind) -> Optional[TroopKind]:
@@ -75,7 +81,13 @@ class Skill:
     ):
         pass
 
-    def on_attack(self, round_index: int, kind: TroopKind, target: TroopKind):
+    def on_attack(
+        self,
+        round_index: int,
+        kind: TroopKind,
+        target: TroopKind,
+        curses: defaultdict[int, List[Any]],
+    ):
         pass
 
     def get_mul(
@@ -84,6 +96,7 @@ class Skill:
         stage: DamageStage,
         attacker: TroopKind,
         defender: TroopKind,
+        curses: defaultdict[int, List[Any]],
     ) -> float:
         return 0
 
@@ -95,6 +108,7 @@ class Skill:
         defender: TroopKind,
         base_kills: float,
         coef: float,
+        curses: defaultdict[int, List[Any]],
     ) -> float:
         return 0
 
@@ -136,9 +150,18 @@ class SkillSet(Skill):
         for skill in self.skills:
             skill.on_fight(troop_count=troop_count)
 
-    def on_new_round(self, round_index: int, troop_count: Kinded[int]):
+    def on_new_round(
+        self,
+        round_index: int,
+        troop_count: Kinded[int],
+        curses: defaultdict[int, List[Any]],
+    ):
         for skill in self.skills:
-            skill.on_new_round(round_index=round_index, troop_count=troop_count)
+            skill.on_new_round(
+                round_index=round_index,
+                troop_count=troop_count,
+                curses=curses,
+            )
 
     def get_preferred_target(self, attacker: TroopKind) -> Optional[TroopKind]:
         for skill in self.skills:
@@ -167,12 +190,19 @@ class SkillSet(Skill):
                 defender=defender,
             )
 
-    def on_attack(self, round_index: int, kind: TroopKind, target: TroopKind):
+    def on_attack(
+        self,
+        round_index: int,
+        kind: TroopKind,
+        target: TroopKind,
+        curses: defaultdict[int, List[Any]],
+    ):
         for skill in self.skills:
             skill.on_attack(
                 round_index=round_index,
                 kind=kind,
                 target=target,
+                curses=curses,
             )
 
     def get_mul(
@@ -181,6 +211,7 @@ class SkillSet(Skill):
         stage: DamageStage,
         attacker: TroopKind,
         defender: TroopKind,
+        curses: defaultdict[int, List[Any]],
     ):
         mul_sum = 0
         for skill in self.skills:
@@ -189,6 +220,7 @@ class SkillSet(Skill):
                 stage=stage,
                 attacker=attacker,
                 defender=defender,
+                curses=curses,
             )
 
         return 1 + mul_sum
@@ -201,6 +233,7 @@ class SkillSet(Skill):
         defender: TroopKind,
         base_kills: float,
         coef: float,
+        curses: defaultdict[int, List[Any]],
     ) -> float:
         kills_sum = 0
         for skill in self.skills:
@@ -211,6 +244,7 @@ class SkillSet(Skill):
                 defender=defender,
                 base_kills=base_kills,
                 coef=coef,
+                curses=curses,
             )
 
         return kills_sum
