@@ -15,6 +15,7 @@ from src.heroes.gen1.jessie import Jessie
 from src.heroes.gen1.ling import Ling
 from src.heroes.gen1.lumak import Lumak
 from src.heroes.gen1.molly import Molly
+from src.heroes.gen1.natalia import Natalia
 from src.heroes.gen1.patrick import Patrick
 from src.heroes.gen1.seo import Seo
 from src.heroes.gen1.sergey import Sergey
@@ -705,3 +706,111 @@ def test_zinman_patrick():
     report = pvp_fight(attacker, defender)
     # Zinman S1 & Patrick S1 add (62.909) and not multiply (63.147)
     assert math.ceil(report.left_defender.infantry) == 63
+
+def test_nat_bahiti():
+    attacker = Fighter(
+        army=Army(
+            infantry={},
+            lancers={},
+            marksmen={MarksmenT6: 2000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(),
+            lancers=BaseStats(),
+            marksmen=BaseStats(96.9, 78.6, 30.9, 25.1),
+        ),
+        heroes=(None, None, None),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT1: 100},
+            lancers={LancersT9: 10_000},
+            marksmen={MarksmenT9: 70_000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(154.1, 178.4, 123.0, 137.3),
+            lancers=BaseStats(230.0, 221.1, 115.5, 110.7),
+            marksmen=BaseStats(211.1, 183.4, 147.7, 120.5),
+        ),
+        heroes=(Natalia(s1_lvl=1, s1_rng=_true_rng), None, Bahiti(s1_lvl=4)),
+    )
+
+    report = pvp_fight(attacker, defender)
+    # Nat S1 & Bahiti S1 add (64.878) and not multiply (65.318)
+    assert math.ceil(report.left_defender.infantry) == 65
+
+
+def test_nat_seo():
+    attacker = Fighter(
+        army=Army(
+            infantry={},
+            lancers={},
+            marksmen={MarksmenT6: 103},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(),
+            lancers=BaseStats(),
+            marksmen=BaseStats(226.0, 198.4, 147.7, 120.5),
+        ),
+        heroes=(
+            Natalia(s2_lvl=2),
+            None,
+            Seo(s1_lvl=3),
+        ),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT1: 100},
+            lancers={LancersT8: 18_000},
+            marksmen={MarksmenT8: 23_000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(64.3, 80.1, 18.3, 31.3),
+            lancers=BaseStats(109.9, 108.9, 23.4, 18.3),
+            marksmen=BaseStats(154.3, 136.0, 65.5, 27.7),
+        ),
+        heroes=(None, None, None),
+    )
+
+    report = pvp_fight(attacker, defender)
+    # Nat S2 & Seo S1 add (75.077) and not multiply (74.778)
+    assert math.ceil(report.left_defender.infantry) == 76
+
+def test_nat_jasser():
+    attacker = Fighter(
+        army=Army(
+            infantry={},
+            lancers={},
+            marksmen={MarksmenT6: 72},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(),
+            lancers=BaseStats(),
+            marksmen=BaseStats(234.5, 206.8, 150.4, 120.5),
+        ),
+        heroes=(
+            Natalia(s2_lvl=2, s3_lvl=2),
+            None,
+            Jasser(s1_lvl=3),
+        ),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT1: 100},
+            lancers={LancersT8: 18_000},
+            marksmen={MarksmenT8: 23_000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(64.3, 80.1, 18.3, 31.3),
+            lancers=BaseStats(109.9, 108.9, 23.4, 18.3),
+            marksmen=BaseStats(153.3, 136.0, 65.5, 27.7),
+        ),
+        heroes=(None, None, None),
+    )
+
+    report = pvp_fight(attacker, defender)
+    # Nat S3 & Jasser S1 add (80.122) and not multiply (79.883)
+    assert math.ceil(report.left_defender.infantry) == 81
