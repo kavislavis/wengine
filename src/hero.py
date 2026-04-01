@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Optional
 
 from src.base import TroopKind, BaseStats, WidgetBuff
 from src.skills import HeroSkill
@@ -15,10 +15,13 @@ class Hero:
 
     def __init__(
         self,
-        skills: List[HeroSkill],
+        skills: Optional[List[HeroSkill]] = None,
         stats: BaseStats = BaseStats(),
         **kwargs,
     ):
+        if not skills:
+            skills = []
+
         self.skills = skills
         self.stats = stats
 
@@ -31,7 +34,7 @@ class SSRHero(Hero):
 
     def __init__(
         self,
-        skills: List[HeroSkill],
+        skills: Optional[List[HeroSkill]] = None,
         stats: BaseStats = BaseStats(),
         widget_lvl: int = 0,
         **kwargs,
