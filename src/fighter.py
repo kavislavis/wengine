@@ -16,19 +16,16 @@ class TroopsTruePower:
 def calc_troops_true_power(
     units: dict[Troop, int],
     base_stats: BaseStats,
-    hero_stats: Optional[BaseStats] = None,
 ) -> TroopsTruePower:
     """
     Calculates true stats for a single troop type (e.g., infantry) by summing
     and multiplying all stats of all units (e.g., inf t9, t10, t10 fc3)
     """
-    if not hero_stats:
-        hero_stats = BaseStats()
 
-    base_attack = 1 + (base_stats.attack_pct + hero_stats.attack_pct) / 100
-    base_defense = 1 + (base_stats.defense_pct + hero_stats.defense_pct) / 100
-    base_lethality = 1 + (base_stats.lethality_pct + hero_stats.lethality_pct) / 100
-    base_health = 1 + (base_stats.health_pct + hero_stats.health_pct) / 100
+    base_attack = 1 + base_stats.attack_pct / 100
+    base_defense = 1 + base_stats.defense_pct / 100
+    base_lethality = 1 + base_stats.lethality_pct / 100
+    base_health = 1 + base_stats.health_pct / 100
 
     total_dmg = 0
     total_absorb = 0
@@ -132,17 +129,14 @@ class Fighter:
             infantry=calc_troops_true_power(
                 units=army.infantry,
                 base_stats=bonus_score.infantry,
-                hero_stats=heroes[0].stats if heroes[0] else None,
             ),
             lancers=calc_troops_true_power(
                 units=army.lancers,
                 base_stats=bonus_score.lancers,
-                hero_stats=heroes[1].stats if heroes[1] else None,
             ),
             marksmen=calc_troops_true_power(
                 units=army.marksmen,
                 base_stats=bonus_score.marksmen,
-                hero_stats=heroes[2].stats if heroes[2] else None,
             ),
         )
 
@@ -205,15 +199,6 @@ class Fighter:
 
         raise ValueError("oopsie woopsie")
 
-    def troops_str(self) -> str:
-        return "/".join(
-            [
-                f"{self.infantry_left():.3f}",
-                f"{self.lancers_left():.3f}",
-                f"{self.marksmen_left():.3f}",
-            ]
-        )
-
     @staticmethod
     def create_from(
         mode: Literal["rally", "garrison"],
@@ -236,6 +221,9 @@ class Fighter:
             )
 
         for hero in heroes:
+            if not hero:
+                continue
+
             base_stats[hero.kind].attack_pct += hero.stats.attack_pct
             base_stats[hero.kind].defense_pct += hero.stats.defense_pct
 
@@ -316,4 +304,13 @@ class Fighter:
             bonus_score=base_stats,
             heroes=heroes,
             joiners=joiners,
+        )
+
+    def troops_str(self) -> str:
+        return "/".join(
+            [
+                f"{self.infantry_left():.3f}",
+                f"{self.lancers_left():.3f}",
+                f"{self.marksmen_left():.3f}",
+            ]
         )
