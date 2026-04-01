@@ -1,11 +1,15 @@
 import random
-from collections import defaultdict
-from typing import Any, List
 
-from src.base import BaseStats, Kinded, TroopKind
+from src.base import BaseStats, TroopKind
 from src.damage_stage_table import DamageStageTable
 from src.hero import Hero
-from src.skills import DamageStage, HeroSkill, SkillRng
+from src.skills import (
+    HeroSkill,
+    SkillRng,
+    OnNewRoundData,
+    GetMulData,
+    OnFightData,
+)
 
 
 class NataliaS1(HeroSkill):
@@ -22,28 +26,16 @@ class NataliaS1(HeroSkill):
         super().__init__(level, rng)
         self._activated = False
 
-    def on_new_round(
-        self,
-        round_index: int,
-        troop_count: Kinded[int],
-        curses: defaultdict[int, List[Any]],
-    ):
+    def on_new_round(self, data: OnNewRoundData):
         self._activated = self._rng.random() < 0.4
         if self._activated:
             self._activations += 1
 
-    def get_mul(
-        self,
-        round_index: int,
-        stage: DamageStage,
-        attacker: TroopKind,
-        defender: TroopKind,
-        curses: defaultdict[int, List[Any]],
-    ) -> float:
+    def get_mul(self, data: GetMulData) -> float:
         if self.level == 0:
             return 0
 
-        if self._activated and stage is DamageStageTable.nat_s1:
+        if self._activated and data.stage is DamageStageTable.nat_s1:
             return self._mul_map[self.level]
 
         return 0
@@ -58,18 +50,11 @@ class NataliaS2(HeroSkill):
         5: 0.25,
     }
 
-    def get_mul(
-        self,
-        round_index: int,
-        stage: DamageStage,
-        attacker: TroopKind,
-        defender: TroopKind,
-        curses: defaultdict[int, List[Any]],
-    ) -> float:
+    def get_mul(self, data: GetMulData) -> float:
         if self.level == 0:
             return 0
 
-        if stage is DamageStageTable.nat_s2:
+        if data.stage is DamageStageTable.nat_s2:
             return self._mul_map[self.level]
 
         return 0
@@ -84,22 +69,15 @@ class NataliaS3(HeroSkill):
         5: 0.25,
     }
 
-    def on_fight(self, troop_count: Kinded[int]):
+    def on_fight(self, data: OnFightData):
         if self.level > 0:
             self._activations += 1
 
-    def get_mul(
-        self,
-        round_index: int,
-        stage: DamageStage,
-        attacker: TroopKind,
-        defender: TroopKind,
-        curses: defaultdict[int, List[Any]],
-    ) -> float:
+    def get_mul(self, data: GetMulData) -> float:
         if self.level == 0:
             return 0
 
-        if stage is DamageStageTable.nat_s3:
+        if data.stage is DamageStageTable.nat_s3:
             return self._mul_map[self.level]
 
         return 0

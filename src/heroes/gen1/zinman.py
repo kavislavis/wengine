@@ -1,10 +1,7 @@
-from collections import defaultdict
-from typing import Any, List
-
-from src.base import BaseStats, Kinded, TroopKind
+from src.base import BaseStats, TroopKind
 from src.damage_stage_table import DamageStageTable
 from src.hero import Hero
-from src.skills import DamageStage, HeroSkill
+from src.skills import HeroSkill, OnFightData, GetMulData
 
 
 class ZinmanS1(HeroSkill):
@@ -16,25 +13,18 @@ class ZinmanS1(HeroSkill):
         5: 0.10,
     }
 
-    def on_fight(self, troop_count: Kinded[int]):
+    def on_fight(self, data: OnFightData):
         if self.level > 0:
             self._activations += 1
 
-    def get_mul(
-        self,
-        round_index: int,
-        stage: DamageStage,
-        attacker: TroopKind,
-        defender: TroopKind,
-        curses: defaultdict[int, List[Any]],
-    ) -> float:
+    def get_mul(self, data: GetMulData) -> float:
         if self.level == 0:
             return 0
 
-        if stage is DamageStageTable.zinman_s1_def:
+        if data.stage is DamageStageTable.zinman_s1_def:
             return self._mul_map[self.level]
 
-        if stage is DamageStageTable.zinman_s1_hp:
+        if data.stage is DamageStageTable.zinman_s1_hp:
             return self._mul_map[self.level]
 
         return 0
@@ -49,18 +39,11 @@ class ZinmanS3(HeroSkill):
         5: 0.25,
     }
 
-    def get_mul(
-        self,
-        round_index: int,
-        stage: DamageStage,
-        attacker: TroopKind,
-        defender: TroopKind,
-        curses: defaultdict[int, List[Any]],
-    ) -> float:
+    def get_mul(self, data: GetMulData) -> float:
         if self.level == 0:
             return 0
 
-        if stage is DamageStageTable.zinman_s3:
+        if data.stage is DamageStageTable.zinman_s3:
             return self._mul_map[self.level]
 
         return 0

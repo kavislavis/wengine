@@ -4,7 +4,13 @@ from typing import Optional, Any, List
 
 from src.base import Kinded, TroopKind
 from src.fighter import Fighter
-from src.skills import SkillSet, DamageStage
+from src.skills import (
+    SkillSet,
+    DamageStage,
+    GetMulData,
+    GetSkillKillsData,
+    OnAttackData,
+)
 
 _dog_enabled = False
 
@@ -26,20 +32,24 @@ def calculate_skill_kills(
 ) -> float:
     def get_dmg_mul(stage: DamageStage) -> float:
         return attacker_skills.get_mul(
-            round_index=round_index,
-            stage=stage,
-            attacker=kind,
-            defender=target,
-            curses=curses_on_defender,
+            GetMulData(
+                round_index=round_index,
+                stage=stage,
+                attacker=kind,
+                defender=target,
+                curses=curses_on_defender,
+            )
         )
 
     def get_def_mul(stage: DamageStage) -> float:
         return defender_skills.get_mul(
-            round_index=round_index,
-            stage=stage,
-            attacker=kind,
-            defender=target,
-            curses=curses_on_attacker,
+            GetMulData(
+                round_index=round_index,
+                stage=stage,
+                attacker=kind,
+                defender=target,
+                curses=curses_on_attacker,
+            )
         )
 
     # Troops skills e.g. mm increased damage to inf
@@ -111,13 +121,15 @@ def calculate_skill_kills(
 
     def get_skill_kills(stage: DamageStage, coef: float) -> float:
         return attacker_skills.get_skill_kills(
-            round_index=round_index,
-            stage=stage,
-            attacker=kind,
-            defender=target,
-            base_kills=dmg_taken_kills,
-            coef=coef,
-            curses=curses_on_defender,
+            GetSkillKillsData(
+                round_index=round_index,
+                stage=stage,
+                attacker=kind,
+                defender=target,
+                base_kills=dmg_taken_kills,
+                coef=coef,
+                curses=curses_on_defender,
+            )
         )
 
     # Compute skill damage multipliers
@@ -173,9 +185,6 @@ def calculate_attack_kills(
     if attacking_troops <= 0:
         return result
 
-    if defender.skills.is_stunned(round_index=round_index, kind=kind):
-        return result
-
     effective_count = math.ceil((attacking_troops**0.5) * (min_army_troops**0.5))
 
     target: Optional[TroopKind] = attacker.skills.get_preferred_target(kind)
@@ -188,10 +197,12 @@ def calculate_attack_kills(
 
     dog(kind, "->", target)
     attacker.skills.on_attack(
-        round_index=round_index,
-        kind=kind,
-        target=target,
-        curses=curses_on_defender,
+        OnAttackData(
+            round_index=round_index,
+            kind=kind,
+            target=target,
+            curses=curses_on_defender,
+        )
     )
 
     damage = attacker.power[kind].damage

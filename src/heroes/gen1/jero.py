@@ -1,10 +1,7 @@
-from collections import defaultdict
-from typing import Any, List
-
-from src.base import BaseStats, Kinded, TroopKind
+from src.base import BaseStats, TroopKind
 from src.damage_stage_table import DamageStageTable
 from src.hero import Hero
-from src.skills import DamageStage, HeroSkill
+from src.skills import HeroSkill, OnFightData, GetMulData
 
 
 class JeroS1(HeroSkill):
@@ -16,22 +13,15 @@ class JeroS1(HeroSkill):
         5: 0.25,
     }
 
-    def on_fight(self, troop_count: Kinded[int]):
+    def on_fight(self, data: OnFightData):
         if self.level > 0:
             self._activations += 1
 
-    def get_mul(
-        self,
-        round_index: int,
-        stage: DamageStage,
-        attacker: TroopKind,
-        defender: TroopKind,
-        curses: defaultdict[int, List[Any]],
-    ) -> float:
+    def get_mul(self, data: GetMulData) -> float:
         if self.level == 0:
             return 0
 
-        if stage is DamageStageTable.jero_s1:
+        if data.stage is DamageStageTable.jero_s1:
             return self._mul_map[self.level]
 
         return 0
@@ -46,22 +36,15 @@ class JeroS2(HeroSkill):
         5: 0.25,
     }
 
-    def on_fight(self, troop_count: Kinded[int]):
+    def on_fight(self, data: OnFightData):
         if self.level > 0:
             self._activations += 1
 
-    def get_mul(
-        self,
-        round_index: int,
-        stage: DamageStage,
-        attacker: TroopKind,
-        defender: TroopKind,
-        curses: defaultdict[int, List[Any]],
-    ) -> float:
+    def get_mul(self, data: GetMulData) -> float:
         if self.level == 0:
             return 0
 
-        if stage is DamageStageTable.jero_s2:
+        if data.stage is DamageStageTable.jero_s2:
             return self._mul_map[self.level]
 
         return 0
@@ -76,19 +59,12 @@ class JeroS3(HeroSkill):
         5: 0.30,
     }
 
-    def get_mul(
-        self,
-        round_index: int,
-        stage: DamageStage,
-        attacker: TroopKind,
-        defender: TroopKind,
-        curses: defaultdict[int, List[Any]],
-    ) -> float:
+    def get_mul(self, data: GetMulData) -> float:
         if self.level == 0:
             return 0
 
-        if stage is DamageStageTable.jero_s3:
-            if round_index >= 4 and round_index % 4 in (0, 1):
+        if data.stage is DamageStageTable.jero_s3:
+            if data.round_index >= 4 and data.round_index % 4 in (0, 1):
                 return self._mul_map[self.level]
 
         return 0

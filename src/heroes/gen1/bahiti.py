@@ -1,11 +1,9 @@
 import random
-from collections import defaultdict
-from typing import Any, List
 
-from src.base import BaseStats, Kinded, TroopKind
+from src.base import BaseStats, TroopKind
 from src.damage_stage_table import DamageStageTable
 from src.hero import Hero
-from src.skills import DamageStage, HeroSkill, SkillRng
+from src.skills import HeroSkill, SkillRng, OnFightData, GetMulData
 
 
 class BahitiS1(HeroSkill):
@@ -17,22 +15,15 @@ class BahitiS1(HeroSkill):
         5: 0.20,
     }
 
-    def on_fight(self, troop_count: Kinded[int]):
+    def on_fight(self, data: OnFightData):
         if self.level > 0:
             self._activations += 1
 
-    def get_mul(
-        self,
-        round_index: int,
-        stage: DamageStage,
-        attacker: TroopKind,
-        defender: TroopKind,
-        curses: defaultdict[int, List[Any]],
-    ) -> float:
+    def get_mul(self, data: GetMulData) -> float:
         if self.level == 0:
             return 0
 
-        if stage is DamageStageTable.bahiti_s1:
+        if data.stage is DamageStageTable.bahiti_s1:
             return self._mul_map[self.level]
 
         return 0
@@ -50,18 +41,11 @@ class BahitiS2(HeroSkill):
     def __init__(self, level: int, rng: SkillRng = random):
         super().__init__(level, rng)
 
-    def get_mul(
-        self,
-        round_index: int,
-        stage: DamageStage,
-        attacker: TroopKind,
-        defender: TroopKind,
-        curses: defaultdict[int, List[Any]],
-    ) -> float:
+    def get_mul(self, data: GetMulData) -> float:
         if self.level == 0:
             return 0
 
-        if stage is DamageStageTable.bahiti_s2:
+        if data.stage is DamageStageTable.bahiti_s2:
             if self._rng.random() < 0.5:
                 return self._mul_map[self.level]
 

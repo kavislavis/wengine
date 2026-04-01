@@ -7,7 +7,7 @@ from src.base import (
     BattleReport,
 )
 from src.fight import Fighter, calculate_attack_kills
-
+from src.skills import OnNewRoundData
 
 _dog_enabled = True
 
@@ -33,14 +33,18 @@ def pvp_fight(attacker: Fighter, defender: Fighter):
         )
 
         attacker.skills.on_new_round(
-            round_index=round_index,
-            troop_count=attacker.kinded_left(),
-            curses=curses_on_defender,
+            OnNewRoundData(
+                round_index=round_index,
+                troop_count=attacker.kinded_left(),
+                curses=curses_on_defender,
+            )
         )
         defender.skills.on_new_round(
-            round_index=round_index,
-            troop_count=defender.kinded_left(),
-            curses=curses_on_attacker,
+            OnNewRoundData(
+                round_index=round_index,
+                troop_count=defender.kinded_left(),
+                curses=curses_on_attacker,
+            )
         )
 
         # fatigue_mul = 1 - round_index / 10000

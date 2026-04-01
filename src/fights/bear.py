@@ -4,6 +4,7 @@ from typing import Callable, List, Any
 from src.base import TroopKind, Kinded, BaseStats
 from src.fight import calculate_attack_kills
 from src.fighter import Army, Fighter
+from src.skills import OnNewRoundData
 from src.troops import InfantryBear
 
 
@@ -23,6 +24,7 @@ def _create_bear():
         ),
         heroes=(None, None, None),
     )
+
 
 def bear_fight(
     create_attacker: Callable[[], Fighter],
@@ -46,14 +48,18 @@ def bear_fight(
         )
 
         attacker.skills.on_new_round(
-            round_index=round_index,
-            troop_count=attacker.kinded_left(),
-            curses=curses_on_defender,
+            OnNewRoundData(
+                round_index=round_index,
+                troop_count=attacker.kinded_left(),
+                curses=curses_on_defender,
+            )
         )
         defender.skills.on_new_round(
-            round_index=round_index,
-            troop_count=defender.kinded_left(),
-            curses=curses_on_attacker,
+            OnNewRoundData(
+                round_index=round_index,
+                troop_count=defender.kinded_left(),
+                curses=curses_on_attacker,
+            )
         )
 
         # fatigue_mul = 1 - round_index / 10000

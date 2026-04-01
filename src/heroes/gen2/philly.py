@@ -1,11 +1,9 @@
 import random
-from collections import defaultdict
-from typing import Any, List
 
-from src.base import BaseStats, Kinded, TroopKind
+from src.base import BaseStats, TroopKind
 from src.damage_stage_table import DamageStageTable
 from src.hero import Hero
-from src.skills import DamageStage, HeroSkill, SkillRng
+from src.skills import HeroSkill, SkillRng, OnFightData, GetMulData, GetSkillKillsData, OnNewRoundData
 
 
 class PhillyS1(HeroSkill):
@@ -24,25 +22,18 @@ class PhillyS1(HeroSkill):
         5: 0.10,
     }
 
-    def on_fight(self, troop_count: Kinded[int]):
+    def on_fight(self, data: OnFightData):
         if self.level > 0:
             self._activations += 1
 
-    def get_mul(
-        self,
-        round_index: int,
-        stage: DamageStage,
-        attacker: TroopKind,
-        defender: TroopKind,
-        curses: defaultdict[int, List[Any]],
-    ) -> float:
+    def get_mul(self, data: GetMulData) -> float:
         if self.level == 0:
             return 0
 
-        if stage is DamageStageTable.philly_s1_atk:
+        if data.stage is DamageStageTable.philly_s1_atk:
             return self._atk_map[self.level]
 
-        if stage is DamageStageTable.philly_s1_def:
+        if data.stage is DamageStageTable.philly_s1_def:
             return self._def_map[self.level]
 
         return 0
@@ -60,25 +51,16 @@ class PhillyS2(HeroSkill):
     def __init__(self, level: int, rng: SkillRng):
         super().__init__(level, rng)
 
-    def get_skill_kills(
-        self,
-        round_index: int,
-        stage: DamageStage,
-        attacker: TroopKind,
-        defender: TroopKind,
-        base_kills: float,
-        coef: float,
-        curses: defaultdict[int, List[Any]],
-    ) -> float:
+    def get_skill_kills(self, data: GetSkillKillsData) -> float:
         if self.level == 0:
             return 0
 
-        if stage is DamageStageTable.philly_s2:
+        if data.stage is DamageStageTable.philly_s2:
             if self._rng.random() < 0.36:
                 self._activations += 1
 
                 mul = self._mul_map[self.level]
-                kills = base_kills * (1 + mul) * coef - base_kills
+                kills = data.base_kills * (1 + mul) * data.coef - data.base_kills
 
                 self._kills += kills
                 return kills
@@ -100,28 +82,16 @@ class PhillyS3(HeroSkill):
         super().__init__(level, rng)
         self._activated = False
 
-    def on_new_round(
-        self,
-        round_index: int,
-        troop_count: Kinded[int],
-        curses: defaultdict[int, List[Any]],
-    ):
+    def on_new_round(self, data: OnNewRoundData):
         self._activated = self._rng.random() < 0.4
         if self._activated:
             self._activations += 1
 
-    def get_mul(
-        self,
-        round_index: int,
-        stage: DamageStage,
-        attacker: TroopKind,
-        defender: TroopKind,
-        curses: defaultdict[int, List[Any]],
-    ) -> float:
+    def get_mul(self, data: GetMulData) -> float:
         if self.level == 0:
             return 0
 
-        if self._activated and stage is DamageStageTable.philly_s3:
+        if self._activated and data.stage is DamageStageTable.philly_s3:
             return self._mul_map[self.level]
 
         return 0

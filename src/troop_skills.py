@@ -2,24 +2,17 @@ from collections import defaultdict
 from typing import Any, List
 
 from src.base import TroopKind
-from src.skills import Skill, DamageStage
+from src.skills import Skill, DamageStage, GetMulData
 
 
 class InfantryT1Skill(Skill):
     name = "Master Brawler"
 
-    def get_mul(
-        self,
-        round_index: int,
-        stage: DamageStage,
-        attacker: TroopKind,
-        defender: TroopKind,
-        curses: defaultdict[int, List[Any]],
-    ):
+    def get_mul(self, data: GetMulData) -> float:
         if (
-            stage == DamageStage.TROOP_DAMAGE
-            and attacker == TroopKind.INFANTRY
-            and defender == TroopKind.LANCERS
+            data.stage == DamageStage.TROOP_DAMAGE
+            and data.attacker == TroopKind.INFANTRY
+            and data.defender == TroopKind.LANCERS
         ):
             return 0.1
 
@@ -29,18 +22,11 @@ class InfantryT1Skill(Skill):
 class InfantryT7Skill(Skill):
     name = "Bands of Steel"
 
-    def get_mul(
-        self,
-        round_index: int,
-        stage: DamageStage,
-        attacker: TroopKind,
-        defender: TroopKind,
-        curses: defaultdict[int, List[Any]],
-    ):
+    def get_mul(self, data: GetMulData) -> float:
         if (
-            stage == DamageStage.TROOP_DEFENSE
-            and attacker == TroopKind.LANCERS
-            and defender == TroopKind.INFANTRY
+            data.stage == DamageStage.TROOP_DEFENSE
+            and data.attacker == TroopKind.LANCERS
+            and data.defender == TroopKind.INFANTRY
         ):
             return 0.1
 
@@ -50,18 +36,11 @@ class InfantryT7Skill(Skill):
 class LancersT1Skill(Skill):
     name = "Charge"
 
-    def get_mul(
-        self,
-        round_index: int,
-        stage: DamageStage,
-        attacker: TroopKind,
-        defender: TroopKind,
-        curses: defaultdict[int, List[Any]],
-    ):
+    def get_mul(self, data: GetMulData) -> float:
         if (
-            stage == DamageStage.TROOP_DAMAGE
-            and attacker == TroopKind.LANCERS
-            and defender == TroopKind.MARKSMEN
+            data.stage == DamageStage.TROOP_DAMAGE
+            and data.attacker == TroopKind.LANCERS
+            and data.defender == TroopKind.MARKSMEN
         ):
             return 0.1
 
@@ -71,18 +50,11 @@ class LancersT1Skill(Skill):
 class MarksmenT1Skill(Skill):
     name = "Ranged Strike"
 
-    def get_mul(
-        self,
-        round_index: int,
-        stage: DamageStage,
-        attacker: TroopKind,
-        defender: TroopKind,
-        curses: defaultdict[int, List[Any]],
-    ):
+    def get_mul(self, data: GetMulData) -> float:
         if (
-            stage == DamageStage.TROOP_DAMAGE
-            and attacker == TroopKind.MARKSMEN
-            and defender == TroopKind.INFANTRY
+            data.stage == DamageStage.TROOP_DAMAGE
+            and data.attacker == TroopKind.MARKSMEN
+            and data.defender == TroopKind.INFANTRY
         ):
             return 0.1
 

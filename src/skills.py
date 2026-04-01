@@ -1,5 +1,6 @@
 import random
 from collections import defaultdict
+from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol, List, Optional, Any
 
@@ -40,6 +41,51 @@ class DamageStage(StrEnum):
     EXTRA_DAMAGE = "extra_damage"
 
 
+@dataclass
+class OnFightData:
+    troop_count: Kinded[int]
+
+
+@dataclass
+class OnNewRoundData:
+    round_index: int
+    troop_count: Kinded[int]
+    curses: defaultdict[int, List[Any]]
+
+
+@dataclass
+class GetPreferredTargetData:
+    attacker: TroopKind
+
+
+@dataclass
+class OnAttackData:
+    round_index: int
+    kind: TroopKind
+    target: TroopKind
+    curses: defaultdict[int, List[Any]]
+
+
+@dataclass
+class GetMulData:
+    round_index: int
+    stage: DamageStage
+    attacker: TroopKind
+    defender: TroopKind
+    curses: defaultdict[int, List[Any]]
+
+
+@dataclass
+class GetSkillKillsData:
+    round_index: int
+    stage: DamageStage
+    attacker: TroopKind
+    defender: TroopKind
+    base_kills: float
+    coef: float
+    curses: defaultdict[int, List[Any]]
+
+
 class Skill:
     name: str
 
@@ -56,71 +102,23 @@ class Skill:
     def kills(self):
         return self._kills
 
-    def on_fight(self, troop_count: Kinded[int]):
+    def on_fight(self, data: OnFightData):
         pass
 
-    def on_new_round(
-        self,
-        round_index: int,
-        troop_count: Kinded[int],
-        curses: defaultdict[int, List[Any]],
-    ):
+    def on_new_round(self, data: OnNewRoundData):
         pass
 
-    def get_preferred_target(self, attacker: TroopKind) -> Optional[TroopKind]:
+    def get_preferred_target(self, data: GetPreferredTargetData) -> Optional[TroopKind]:
         return None
 
-    def is_stunned(self, round_index: int, kind: TroopKind) -> bool:
-        return False
-
-    def activate_stuns(
-        self,
-        round_index: int,
-        attacker: TroopKind,
-        defender: TroopKind,
-    ):
+    def on_attack(self, data: OnAttackData):
         pass
 
-    def on_attack(
-        self,
-        round_index: int,
-        kind: TroopKind,
-        target: TroopKind,
-        curses: defaultdict[int, List[Any]],
-    ):
-        pass
-
-    def get_mul(
-        self,
-        round_index: int,
-        stage: DamageStage,
-        attacker: TroopKind,
-        defender: TroopKind,
-        curses: defaultdict[int, List[Any]],
-    ) -> float:
+    def get_mul(self, data: GetMulData) -> float:
         return 0
 
-    def get_skill_kills(
-        self,
-        round_index: int,
-        stage: DamageStage,
-        attacker: TroopKind,
-        defender: TroopKind,
-        base_kills: float,
-        coef: float,
-        curses: defaultdict[int, List[Any]],
-    ) -> float:
+    def get_skill_kills(self, data: GetSkillKillsData) -> float:
         return 0
-
-    # def get_skill_dodged(
-    #     self,
-    #     round_index: int,
-    #     stage: DamageStage,
-    #     attacker: TroopKind,
-    #     defender: TroopKind,
-    #     base_kills: float,
-    # ) -> float:
-    #     return 0
 
 
 class SkillRng(Protocol):
@@ -146,125 +144,35 @@ class SkillSet(Skill):
         super().__init__()
         self.skills = skills
 
-    def on_fight(self, troop_count: Kinded[int]):
+    def on_fight(self, data: OnFightData):
         for skill in self.skills:
-            skill.on_fight(troop_count=troop_count)
+            skill.on_fight(data=data)
 
-    def on_new_round(
-        self,
-        round_index: int,
-        troop_count: Kinded[int],
-        curses: defaultdict[int, List[Any]],
-    ):
+    def on_new_round(self, data: OnNewRoundData):
         for skill in self.skills:
-            skill.on_new_round(
-                round_index=round_index,
-                troop_count=troop_count,
-                curses=curses,
-            )
+            skill.on_new_round(data=data)
 
-    def get_preferred_target(self, attacker: TroopKind) -> Optional[TroopKind]:
+    def get_preferred_target(self, data: GetPreferredTargetData) -> Optional[TroopKind]:
         for skill in self.skills:
-            if target := skill.get_preferred_target(attacker):
+            if target := skill.get_preferred_target(data=data):
                 return target
 
         return None
 
-    def is_stunned(self, round_index: int, kind: TroopKind) -> bool:
+    def on_attack(self, data: OnAttackData):
         for skill in self.skills:
-            if skill.is_stunned(round_index=round_index, kind=kind):
-                return True
+            skill.on_attack(data=data)
 
-        return False
-
-    def activate_stuns(
-        self,
-        round_index: int,
-        attacker: TroopKind,
-        defender: TroopKind,
-    ):
-        for skill in self.skills:
-            skill.activate_stuns(
-                round_index=round_index,
-                attacker=attacker,
-                defender=defender,
-            )
-
-    def on_attack(
-        self,
-        round_index: int,
-        kind: TroopKind,
-        target: TroopKind,
-        curses: defaultdict[int, List[Any]],
-    ):
-        for skill in self.skills:
-            skill.on_attack(
-                round_index=round_index,
-                kind=kind,
-                target=target,
-                curses=curses,
-            )
-
-    def get_mul(
-        self,
-        round_index: int,
-        stage: DamageStage,
-        attacker: TroopKind,
-        defender: TroopKind,
-        curses: defaultdict[int, List[Any]],
-    ):
+    def get_mul(self, data: GetMulData) -> float:
         mul_sum = 0
         for skill in self.skills:
-            mul_sum += skill.get_mul(
-                round_index=round_index,
-                stage=stage,
-                attacker=attacker,
-                defender=defender,
-                curses=curses,
-            )
+            mul_sum += skill.get_mul(data=data)
 
         return 1 + mul_sum
 
-    def get_skill_kills(
-        self,
-        round_index: int,
-        stage: DamageStage,
-        attacker: TroopKind,
-        defender: TroopKind,
-        base_kills: float,
-        coef: float,
-        curses: defaultdict[int, List[Any]],
-    ) -> float:
+    def get_skill_kills(self, data: GetSkillKillsData) -> float:
         kills_sum = 0
         for skill in self.skills:
-            kills_sum += skill.get_skill_kills(
-                round_index=round_index,
-                stage=stage,
-                attacker=attacker,
-                defender=defender,
-                base_kills=base_kills,
-                coef=coef,
-                curses=curses,
-            )
+            kills_sum += skill.get_skill_kills(data=data)
 
         return kills_sum
-
-    # def get_skill_dodged(
-    #     self,
-    #     round_index: int,
-    #     stage: DamageStage,
-    #     attacker: TroopKind,
-    #     defender: TroopKind,
-    #     base_kills: float,
-    # ):
-    #     dodged_sum = 0
-    #     for skill in self.skills:
-    #         dodged_sum += skill.get_skill_dodged(
-    #             round_index=round_index,
-    #             stage=stage,
-    #             attacker=attacker,
-    #             defender=defender,
-    #             base_kills=base_kills,
-    #         )
-    #
-    #     return dodged_sum
