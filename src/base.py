@@ -69,6 +69,22 @@ class BaseStats:
     lethality_pct: float = 0
     health_pct: float = 0
 
+    def mul_by(self, mul: float):
+        return BaseStats(
+            attack_pct=self.attack_pct * mul,
+            defense_pct=self.defense_pct * mul,
+            lethality_pct=self.lethality_pct * mul,
+            health_pct=self.health_pct * mul,
+        )
+
+    def div_by(self, div: float):
+        return BaseStats(
+            attack_pct=self.attack_pct / div,
+            defense_pct=self.defense_pct / div,
+            lethality_pct=self.lethality_pct / div,
+            health_pct=self.health_pct / div,
+        )
+
 
 @dataclass
 class StatMultipliers:
