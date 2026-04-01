@@ -14,9 +14,9 @@
 * Seo
 * Ling
 * Molly
+* Jero
+* Zinman
 
-Zinman ?
-Jero
 Nat ?
 
 #### Gen 2

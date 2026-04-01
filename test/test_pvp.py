@@ -18,6 +18,7 @@ from src.heroes.gen1.molly import Molly
 from src.heroes.gen1.patrick import Patrick
 from src.heroes.gen1.seo import Seo
 from src.heroes.gen1.sergey import Sergey
+from src.heroes.gen1.zinman import Zinman
 from src.troops import (
     InfantryT1,
     MarksmenT6,
@@ -25,6 +26,8 @@ from src.troops import (
     MarksmenT9,
     LancersT8,
     MarksmenT8,
+    LancersT6,
+    InfantryT9,
 )
 
 
@@ -532,3 +535,173 @@ def test_jero_seo():
     report = pvp_fight(attacker, defender)
     # Jero S2 & Seo S1 add (84.09) and not multiply (83.90)
     assert math.ceil(report.left_defender.infantry) == 85
+
+
+def test_zinman_lumak():
+    attacker = Fighter(
+        army=Army(
+            infantry={},
+            lancers={},
+            marksmen={MarksmenT6: 1989},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(),
+            lancers=BaseStats(),
+            marksmen=BaseStats(96.9, 78.6, 30.9, 25.1),
+        ),
+        heroes=(None, None, None),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT1: 100},
+            lancers={LancersT9: 10_000},
+            marksmen={MarksmenT9: 70_000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(128.8, 153.2, 123.0, 137.3),
+            lancers=BaseStats(190.2, 181.3, 115.5, 110.7),
+            marksmen=BaseStats(211.1, 183.4, 147.7, 120.5),
+        ),
+        heroes=(None, Lumak(s1_lvl=3), Zinman(s1_lvl=2)),
+    )
+
+    report = pvp_fight(attacker, defender)
+    # Zinman S1 & Lumak S1 multiply (60.07) and not add (59.91)
+    assert math.ceil(report.left_defender.infantry) == 61
+
+
+def test_zinman_ling():
+    attacker = Fighter(
+        army=Army(
+            infantry={},
+            lancers={},
+            marksmen={MarksmenT6: 1989},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(),
+            lancers=BaseStats(),
+            marksmen=BaseStats(96.9, 78.6, 30.9, 25.1),
+        ),
+        heroes=(None, None, None),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT1: 100},
+            lancers={LancersT9: 10_000},
+            marksmen={MarksmenT9: 70_000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(128.8, 153.2, 123.0, 137.3),
+            lancers=BaseStats(190.2, 181.3, 115.5, 110.7),
+            marksmen=BaseStats(211.1, 183.4, 147.7, 120.5),
+        ),
+        heroes=(None, Ling(s1_lvl=3), Zinman(s1_lvl=2)),
+    )
+
+    report = pvp_fight(attacker, defender)
+    # Zinman S1 & Ling S1 multiply (60.07) and not add (59.91)
+    assert math.ceil(report.left_defender.infantry) == 61
+
+
+def test_zinman_jessie():
+    attacker = Fighter(
+        army=Army(
+            infantry={},
+            lancers={},
+            marksmen={MarksmenT6: 1970},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(),
+            lancers=BaseStats(),
+            marksmen=BaseStats(96.9, 78.6, 30.9, 25.1),
+        ),
+        heroes=(None, None, None),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT1: 100},
+            lancers={LancersT9: 10_000},
+            marksmen={MarksmenT9: 70_000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(128.8, 153.2, 123.0, 137.3),
+            lancers=BaseStats(190.2, 181.3, 115.5, 110.7),
+            marksmen=BaseStats(211.1, 183.4, 147.7, 120.5),
+        ),
+        heroes=(None, Jessie(s2_lvl=5), Zinman(s1_lvl=2)),
+    )
+
+    report = pvp_fight(attacker, defender)
+    # Zinman S1 & Jessie S2 multiply (63.07) and not add (62.83)
+    assert math.ceil(report.left_defender.infantry) == 64
+
+
+def test_zinman():
+    # 91.396 vs 91.426
+    attacker = Fighter(
+        army=Army(
+            infantry={},
+            lancers={LancersT6: 4654},
+            marksmen={},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(),
+            lancers=BaseStats(63.3, 63.3, 23.4, 18.3),
+            marksmen=BaseStats(),
+        ),
+        heroes=(None, None, None),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT9: 100},
+            lancers={LancersT9: 10_000},
+            marksmen={MarksmenT9: 70_000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(128.8, 153.2, 123.0, 137.3),
+            lancers=BaseStats(190.2, 181.3, 115.5, 110.7),
+            marksmen=BaseStats(211.1, 183.4, 147.7, 120.5),
+        ),
+        heroes=(None, None, Zinman(s1_lvl=2)),
+    )
+
+    report = pvp_fight(attacker, defender)
+    # Zinman S1 & troop defense multiply (92.019) and not add (91.991)
+    assert math.ceil(report.left_defender.infantry) == 93
+
+def test_zinman_patrick():
+    attacker = Fighter(
+        army=Army(
+            infantry={},
+            lancers={},
+            marksmen={MarksmenT6: 1967},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(),
+            lancers=BaseStats(),
+            marksmen=BaseStats(96.9, 78.6, 30.9, 25.1),
+        ),
+        heroes=(None, None, None),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT1: 100},
+            lancers={LancersT9: 10_000},
+            marksmen={MarksmenT9: 70_000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(128.8, 153.2, 123.0, 137.3),
+            lancers=BaseStats(230.0, 221.1, 115.5, 110.7),
+            marksmen=BaseStats(211.1, 183.4, 147.7, 120.5),
+        ),
+        heroes=(None, Patrick(s1_lvl=4), Zinman(s1_lvl=2)),
+    )
+
+    report = pvp_fight(attacker, defender)
+    # Zinman S1 & Patrick S1 add (62.909) and not multiply (63.147)
+    assert math.ceil(report.left_defender.infantry) == 63

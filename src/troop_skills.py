@@ -20,6 +20,25 @@ class InfantryT1Skill(Skill):
 
         return 0
 
+class InfantryT7Skill(Skill):
+    name = "Bands of Steel"
+
+    def get_mul(
+        self,
+        round_index: int,
+        stage: DamageStage,
+        attacker: TroopKind,
+        defender: TroopKind,
+    ):
+        if (
+            stage == DamageStage.TROOP_DEFENSE
+            and attacker == TroopKind.LANCERS
+            and defender == TroopKind.INFANTRY
+        ):
+            return 0.1
+
+        return 0
+
 
 class LancersT1Skill(Skill):
     name = "Charge"
@@ -60,22 +79,3 @@ class MarksmenT1Skill(Skill):
 
         return 0
 
-
-class InfantryT7Skill(Skill):
-    name = "Bands of Steel"
-
-    def get_mul(
-        self,
-        round_index: int,
-        stage: DamageStage,
-        attacker: TroopKind,
-        defender: TroopKind,
-    ):
-        if (
-            stage == DamageStage.TROOP_DEFENSE
-            and attacker == TroopKind.LANCERS
-            and defender == TroopKind.INFANTRY
-        ):
-            return 0.1
-
-        return 0

@@ -31,6 +31,14 @@ class DamageStageTable:
     jero_s2 = DamageStage.ATTACK_UP  # test_jero_seo
     jero_s3 = DamageStage.DAMAGE_DEALT_UP  # untested, that's like impossible
 
+    # Not DAMAGE_DEALT_DOWN test_zinman_lumak
+    # Not ATTACK_DOWN test_zinman_ling
+    # Not DAMAGE_TAKEN_DOWN test_zinman_jessie
+    # Not TROOP_DEFENSE test_zinman
+    zinman_s1_def = DamageStage.DEFENSE
+    zinman_s1_hp = DamageStage.HEALTH  # test_zinman_patrick
+    zinman_s3 = DamageStage.LETHALITY  # not tested screw that it's expensive
+
     # reina_s1 = DamageStage.NORMAL_DAMAGE_ABSORB
     #
     # wu_s1_normal = DamageStage.NORMAL_DAMAGE_ABSORB

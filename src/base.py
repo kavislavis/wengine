@@ -123,7 +123,7 @@ class DamageStage(StrEnum):
 
     ATTACK_UP = "attack_up"  # Seo S1
     ATTACK_DOWN = "attack_down"  # Sergey S2
-
+    DEFENSE = "defense"  # Zinman S1, Philly S1 ?
     LETHALITY = "lethality"  # Jessie S1, Jasser S1, Alonso S1
     HEALTH = "health"
 

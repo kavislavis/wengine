@@ -196,9 +196,9 @@ class Fighter:
     def troops_str(self) -> str:
         return "/".join(
             [
-                f"{self.infantry_left():.2f}",
-                f"{self.lancers_left():.2f}",
-                f"{self.marksmen_left():.2f}",
+                f"{self.infantry_left():.3f}",
+                f"{self.lancers_left():.3f}",
+                f"{self.marksmen_left():.3f}",
             ]
         )
 
@@ -240,23 +240,21 @@ def calculate_skill_kills(
         troop_def_mul,
     )
 
-    # After here is the most convenient place to calculate bear damage with
-    # skill activations
-
-    # Seo/Sergey
-    attack_mul = get_dmg_mul(DamageStage.ATTACK_UP)
-    defense_mul = get_def_mul(DamageStage.ATTACK_DOWN)
-    attack_kills = troop_kills * attack_mul / defense_mul
+    attack_up_mul = get_dmg_mul(DamageStage.ATTACK_UP)
+    attack_down_mul = get_def_mul(DamageStage.ATTACK_DOWN)
+    defense_mul = get_def_mul(DamageStage.DEFENSE)
+    attack_kills = troop_kills * attack_up_mul / attack_down_mul / defense_mul
     print(
         "atk kills",
         attack_kills,
-        "dmg",
-        attack_mul,
+        "atk up",
+        attack_up_mul,
+        "atk down",
+        attack_down_mul,
         "def",
         defense_mul,
     )
 
-    # Jessie/Jasser/Patrick
     leth_mul = get_dmg_mul(DamageStage.LETHALITY)
     health_mul = get_def_mul(DamageStage.HEALTH)
     base_leth_kills = attack_kills * leth_mul / health_mul
@@ -269,7 +267,6 @@ def calculate_skill_kills(
         health_mul,
     )
 
-    # Sonya
     dmg_dealt_up_mul = get_dmg_mul(DamageStage.DAMAGE_DEALT_UP)
     dmg_dealt_down_mul = get_def_mul(DamageStage.DAMAGE_DEALT_DOWN)
     dmg_dealt_kills = base_leth_kills * dmg_dealt_up_mul / dmg_dealt_down_mul
@@ -328,10 +325,6 @@ def calculate_skill_kills(
         stage=DamageStage.SKILL_DAMAGE,
         coef=skill_dmg_coef,
     )
-    # 2M base
-    # 10% Reina -> 2.2M normal damage
-    # 20% strike from some random Skill = 2M * 0.2 = 40k kills
-    # Wu
 
     total_damage_kills = normal_dmg_kills + skill_kills
 

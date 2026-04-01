@@ -101,7 +101,7 @@ class MollyS3(HeroSkill):
 
 class Molly(Hero):
     name = "Molly"
-    kind = TroopKind.INFANTRY
+    kind = TroopKind.LANCERS
 
     def __init__(
         self,
