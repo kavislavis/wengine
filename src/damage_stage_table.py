@@ -29,7 +29,7 @@ class DamageStageTable:
 
     jero_s1 = DamageStage.LETHALITY  # test_jero_jessie
     jero_s2 = DamageStage.ATTACK_UP  # test_jero_seo
-    jero_s3 = DamageStage.DAMAGE_DEALT_UP  # test_bear_jero
+    jero_s3 = DamageStage.DAMAGE_DEALT_UP  # test_bear_jero, test_bear_jero_flint
 
     # Not DAMAGE_DEALT_DOWN test_zinman_lumak
     # Not ATTACK_DOWN test_zinman_ling
@@ -46,7 +46,7 @@ class DamageStageTable:
     # GEN 2
     # Not TROOP_DAMAGE test_flint
     # todo: test with Jero lead + Flint joiner
-    flint_s1 = DamageStage.DAMAGE_DEALT_UP
+    flint_s1 = DamageStage.DAMAGE_DEALT_UP  # test_bear_jero_flint
     flint_s2 = DamageStage.ATTACK_UP
     flint_s3 = DamageStage.LETHALITY
 
@@ -68,7 +68,7 @@ class DamageStageTable:
     mia_s2 = DamageStage.SKILL_DAMAGE
     mia_s3 = DamageStage.DAMAGE_TAKEN_DOWN
 
-    greg_s1 = DamageStage.DAMAGE_DEALT_UP  # test_greg_flint
+    greg_s1 = DamageStage.DAMAGE_DEALT_UP  # test_greg_flint, test_bear_jero_flint
     greg_s2 = DamageStage.DAMAGE_DEALT_DOWN  # test with lumak someday
     greg_s3 = DamageStage.HEALTH
 

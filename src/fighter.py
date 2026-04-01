@@ -163,6 +163,10 @@ class Fighter:
             if hero:
                 skills.extend(hero.skills)
 
+        for hero in joiners:
+            if hero:
+                skills.append(hero.skills[0])
+
         self.skills = SkillSet(skills)
 
         self.dead = Kinded[int](infantry=0, lancers=0, marksmen=0)
