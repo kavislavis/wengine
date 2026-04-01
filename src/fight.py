@@ -11,6 +11,7 @@ from src.skills import (
     GetSkillKillsData,
     OnAttackData,
     Curse,
+    GetPreferredTargetData,
 )
 
 _dog_enabled = False
@@ -209,7 +210,12 @@ def calculate_attack_kills(
 
     effective_count = math.ceil((attacking_troops**0.5) * (min_army_troops**0.5))
 
-    target: Optional[TroopKind] = attacker.skills.get_preferred_target(kind)
+    target: Optional[TroopKind] = attacker.skills.get_preferred_target(
+        GetPreferredTargetData(
+            mode=mode,
+            attacker=kind,
+        )
+    )
     if not target or defender.army.kind_count(target) <= 0:
         target: TroopKind = defender.frontline()
 

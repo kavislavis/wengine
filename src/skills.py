@@ -97,12 +97,14 @@ class GetSkillKillsData:
 
 
 class Skill:
-    name: str
+    name: Optional[str] = None
 
+    _rng: SkillRng
     _activations: int
     _kills: int
 
-    def __init__(self):
+    def __init__(self, rng: SkillRng = random):
+        self._rng = rng
         self._activations = 0
         self._kills = 0
 
@@ -142,12 +144,10 @@ class SkillRng(Protocol):
 
 class HeroSkill(Skill):
     level: int
-    _rng: SkillRng
 
     def __init__(self, level: int, rng: SkillRng = random):
-        super().__init__()
+        super().__init__(rng)
         self.level = level
-        self._rng = rng
 
 
 class SkillSet(Skill):

@@ -1,4 +1,5 @@
 import math
+from typing import Optional
 
 from src.base import (
     Kinded,
@@ -27,6 +28,7 @@ from src.heroes.gen3.mia import Mia
 from src.heroes.gen4.ahmose import Ahmose
 from src.heroes.gen4.lynn import Lynn
 from src.skills import SkillRng
+from src.troop_skills import MarksmenT7Skill
 from src.troops import (
     InfantryT1,
     MarksmenT6,
@@ -51,6 +53,18 @@ class TestRng(SkillRng):
 
 _false_rng = TestRng(1)
 _true_rng = TestRng(0)
+
+
+def set_valley_rng(fighter: Fighter, rng: SkillRng):
+    volley: Optional[MarksmenT7Skill] = None
+    for skill in fighter.skills.skills:
+        if isinstance(skill, MarksmenT7Skill):
+            volley = skill
+            break
+
+    assert volley is not None
+
+    volley._rng = rng
 
 
 def test_sergey():
@@ -886,6 +900,8 @@ def test_flint():
         heroes=(None, None, Seo(s1_lvl=3)),
     )
 
+    set_valley_rng(defender, _false_rng)
+
     report = pvp_fight(attacker, defender)
     # Flint S1 & Infantry T1 skill multiply (993.946) and not add (994.038)
     assert math.ceil(report.left_defender.lancers) == 994
@@ -1033,6 +1049,8 @@ def test_mia():
         heroes=(None, None, Seo(s1_lvl=3)),
     )
 
+    set_valley_rng(defender, _false_rng)
+
     report = pvp_fight(attacker, defender)
     # Nothing gets proven here, just a test for Mia S1 working correctly
     assert math.ceil(report.left_defender.infantry) == 2
@@ -1159,11 +1177,7 @@ def test_lynn():
             lancers=BaseStats(),
             marksmen=BaseStats(298.6, 264.5, 151.9, 120.7),
         ),
-        heroes=(
-            None,
-            None,
-            Lynn(s1_lvl=2, s2_lvl=2, s3_lvl=2, s1_rng=_true_rng),
-        ),
+        heroes=(None, None, Lynn(s1_lvl=2, s2_lvl=2, s3_lvl=2, s1_rng=_true_rng)),
     )
 
     defender = Fighter(
@@ -1182,3 +1196,85 @@ def test_lynn():
 
     report = pvp_fight(attacker, defender)
     assert attacker.heroes[2].skills[2].activations() == 2
+
+
+def test_volley_1():
+    attacker = Fighter(
+        army=Army(
+            infantry={},
+            lancers={},
+            # marksmen={MarksmenT8: 14},
+            marksmen={MarksmenT8: 27},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(),
+            lancers=BaseStats(),
+            marksmen=BaseStats(96.9, 78.6, 30.9, 25.1),
+        ),
+        heroes=(None, Mia(s2_lvl=2, s2_rng=_true_rng), None),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT1: 100},
+            lancers={LancersT9: 10_000},
+            marksmen={MarksmenT9: 70_000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(133.5, 157.8, 129.2, 147.4),
+            lancers=BaseStats(210.7, 185.8, 146.2, 122.9),
+            marksmen=BaseStats(247.4, 213.3, 151.9, 120.7),
+        ),
+        heroes=(None, None, Seo(s1_lvl=3)),
+    )
+
+    volley: Optional[MarksmenT7Skill] = None
+    for skill in attacker.skills.skills:
+        if isinstance(skill, MarksmenT7Skill):
+            volley = skill
+            break
+
+    assert volley is not None
+
+    volley._rng = _true_rng
+    report = pvp_fight(attacker, defender)
+
+    # Volley doesn't increase skill damage like lethality/attack/damage_dealt up
+    # would (97.933), instead it's either TROOP DAMAGE or NORMAL DAMAGE
+    # (98.027 or 98.106)
+    assert math.ceil(report.left_defender.infantry) == 99
+
+def test_volley2():
+    attacker = Fighter(
+        army=Army(
+            infantry={},
+            lancers={},
+            marksmen={MarksmenT8: 16},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(),
+            lancers=BaseStats(),
+            marksmen=BaseStats(96.9, 78.6, 30.9, 25.1),
+        ),
+        heroes=(None, None, None),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT1: 100},
+            lancers={LancersT9: 10_000},
+            marksmen={MarksmenT9: 70_000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(133.5, 157.8, 129.2, 147.4),
+            lancers=BaseStats(210.7, 185.8, 146.2, 122.9),
+            marksmen=BaseStats(247.4, 213.3, 151.9, 120.7),
+        ),
+        heroes=(None, None, Seo(s1_lvl=3)),
+    )
+
+    set_valley_rng(attacker, _true_rng)
+    report = pvp_fight(attacker, defender)
+
+    # Volley multiplies with mm t1 skill (98.979) and not add (99.026)
+    assert math.ceil(report.left_defender.infantry) == 99

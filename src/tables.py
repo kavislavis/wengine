@@ -3,6 +3,17 @@ from src.skills import DamageStage
 
 
 class DamageStageTable:
+    # TROOPS
+    infantry_t1 = DamageStage.TROOP_DAMAGE
+    infantry_t7 = DamageStage.TROOP_DEFENSE
+
+    lancers_t1 = DamageStage.TROOP_DAMAGE
+
+    marksmen_t1 = DamageStage.TROOP_DAMAGE
+    marksmen_t7 = (
+        DamageStage.NORMAL_DAMAGE_UP
+    )  # test_volley_1, test_volley2, need to test with Reina too
+
     # GEN 1
     bahiti_s1 = DamageStage.DAMAGE_TAKEN_DOWN
     bahiti_s2 = DamageStage.LETHALITY  # source: ryo

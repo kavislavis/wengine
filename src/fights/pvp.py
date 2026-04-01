@@ -10,6 +10,7 @@ from src.base import (
 from src.fight import Fighter, calculate_attack_kills
 from src.skills import OnNewRoundData, Curse
 
+# _dog_enabled = False
 _dog_enabled = True
 
 

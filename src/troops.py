@@ -7,6 +7,8 @@ from src.troop_skills import (
     LancersT1Skill,
     MarksmenT1Skill,
     InfantryT7Skill,
+    LancersT7Skill,
+    MarksmenT7Skill,
 )
 
 _inf_t1 = (InfantryT1Skill,)
@@ -14,6 +16,8 @@ _lnc_t1 = (LancersT1Skill,)
 _mm_t1 = (MarksmenT1Skill,)
 
 _inf_t7 = (InfantryT1Skill, InfantryT7Skill)
+_lnc_t7 = (LancersT1Skill, LancersT7Skill)
+_mm_t7 = (MarksmenT1Skill, MarksmenT7Skill)
 
 
 @dataclass(frozen=True)
@@ -37,12 +41,16 @@ MarksmenT6 = Troop(attack=974, defense=10, lethality=10, health=183, skills=_mm_
 LancersT6 = Troop(attack=730, defense=10, lethality=10, health=243, skills=_lnc_t1)
 
 InfantryT8 = Troop(attack=339, defense=10, lethality=10, health=1017, skills=_inf_t7)
-LancersT8 = Troop(attack=1017, defense=10, lethality=10, health=339, skills=_lnc_t1)
-MarksmenT8 = Troop(attack=1356, defense=10, lethality=10, health=254, skills=_mm_t1)
+LancersT8 = Troop(attack=1017, defense=10, lethality=10, health=339, skills=_lnc_t7)
+MarksmenT8 = Troop(attack=1356, defense=10, lethality=10, health=254, skills=_mm_t7)
 
 InfantryT9 = Troop(attack=400, defense=10, lethality=10, health=1200, skills=_inf_t7)
-LancersT9 = Troop(attack=1200, defense=10, lethality=10, health=400, skills=_lnc_t1)
-MarksmenT9 = Troop(attack=1600, defense=10, lethality=10, health=300, skills=_mm_t1)
+LancersT9 = Troop(attack=1200, defense=10, lethality=10, health=400, skills=_lnc_t7)
+MarksmenT9 = Troop(attack=1600, defense=10, lethality=10, health=300, skills=_mm_t7)
+
+InfantryT10 = Troop(attack=472, defense=10, lethality=10, health=1416, skills=_inf_t7)
+LancersT10 = Troop(attack=1416, defense=10, lethality=10, health=472, skills=_lnc_t7)
+MarksmenT10 = Troop(attack=1888, defense=10, lethality=10, health=354, skills=_mm_t7)
 
 # {
 #     "infantry_t1": {
