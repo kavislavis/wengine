@@ -23,6 +23,7 @@ from src.heroes.gen1.zinman import Zinman
 from src.heroes.gen2.alonso import Alonso
 from src.heroes.gen2.flint import Flint
 from src.heroes.gen2.philly import Philly
+from src.heroes.gen3.greg import Greg
 from src.heroes.gen3.logan import Logan
 from src.troops import (
     InfantryT1,
@@ -33,8 +34,6 @@ from src.troops import (
     MarksmenT8,
     LancersT6,
     InfantryT9,
-    InfantryT6,
-    MarksmenT1,
     InfantryT8,
     LancersT1,
 )
@@ -956,3 +955,37 @@ def test_logan_bahiti():
     report = pvp_fight(attacker, defender)
     # Logan S2 & Bahiti S1 add (87.939) and not multiply (88.062)
     assert math.ceil(report.left_defender.infantry) == 88
+
+
+def test_greg_flint():
+    attacker = Fighter(
+        army=Army(
+            infantry={InfantryT1: 77},
+            lancers={},
+            marksmen={},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(190.8, 215.2, 123.2, 141.4),
+            lancers=BaseStats(),
+            marksmen=BaseStats(),
+        ),
+        heroes=(Flint(s1_lvl=2, s2_lvl=1), None, Greg(s1_lvl=2, s1_rng=_true_rng)),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT1: 100},
+            lancers={LancersT8: 20_000},
+            marksmen={MarksmenT8: 25_000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(103.3, 119.0, 18.3, 31.3),
+            lancers=BaseStats(64.3, 63.3, 19.8, 18.3),
+            marksmen=BaseStats(154.3, 136.0, 60.7, 27.7),
+        ),
+        heroes=(None, None, Seo(s1_lvl=3)),
+    )
+
+    report = pvp_fight(attacker, defender)
+    # Greg S1 & Flint S1 add (99.014) and not multiply (98.965)
+    assert math.ceil(report.left_defender.infantry) == 100

@@ -68,8 +68,8 @@ class DamageStageTable:
     mia_s2 = DamageStage.SKILL_DAMAGE
     mia_s3 = DamageStage.DAMAGE_TAKEN_DOWN
 
-    greg_s1 = DamageStage.DAMAGE_DEALT_UP  # test with flint
-    greg_s2 = DamageStage.DAMAGE_DEALT_DOWN  # test with lumak
+    greg_s1 = DamageStage.DAMAGE_DEALT_UP  # test_greg_flint
+    greg_s2 = DamageStage.DAMAGE_DEALT_DOWN  # test with lumak someday
     greg_s3 = DamageStage.HEALTH
 
     # reina_s1 = DamageStage.NORMAL_DAMAGE_ABSORB
@@ -80,4 +80,3 @@ class DamageStageTable:
     # wu_s3 = DamageStage.SKILL_DAMAGE_ABSORB
     #
     # bradley_s2 = DamageStage.TROOPS_DAMAGE_ABSORB  # wos nerds elandion
-
