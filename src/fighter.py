@@ -201,7 +201,7 @@ class Fighter:
 
     @staticmethod
     def create_from(
-        mode: Literal["rally", "garrison"],
+        mode: Literal["solo", "rally", "garrison"],
         army: Army,
         base_stats: Kinded[BaseStats],
         heroes: Optional[tuple[Optional[Hero], Optional[Hero], Optional[Hero]]] = None,
