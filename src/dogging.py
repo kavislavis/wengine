@@ -110,3 +110,10 @@ def print_dmg_coefs(attacker: Fighter, defender: Fighter):
             _fmt_coef(d, a),
             sep=" ",
         )
+
+
+def print_skill_activations(fighter: Fighter):
+    for hero in fighter.heroes:
+        print(hero.name)
+        for skill in hero.skills:
+            print("\t", type(skill).__name__, skill.activations())

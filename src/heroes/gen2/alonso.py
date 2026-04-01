@@ -1,6 +1,6 @@
 import random
 
-from src.base import BaseStats, TroopKind, FightMode, WidgetBuff
+from src.base import BaseStats, TroopKind, FightMode, WidgetBuff, z_adjusted_probability
 from src.hero import SSRHero
 from src.skills import (
     HeroSkill,
@@ -38,8 +38,14 @@ class AlonsoS1(HeroSkill):
             return 0
 
         if data.stage is DamageStageTable.alonso_s1:
-            if data.mode in (FightMode.CONVERGE, FightMode.CONVERGE_BEAR):
-                return self._mul_map[self.level] * 0.4
+            if data.mode == FightMode.CONVERGE:
+                p = z_adjusted_probability(
+                    trials=data.round_index + 1,
+                    probability=0.4,
+                    z_score=data.luck,
+                )
+
+                return self._mul_map[self.level] * p
 
             if self._activated:
                 return self._mul_map[self.level]
@@ -95,7 +101,13 @@ class AlonsoS2(HeroSkill):
 
         if data.stage is DamageStageTable.alonso_s2:
             if data.mode == FightMode.CONVERGE:
-                return self._mul_map[self.level] * 0.2
+                p = z_adjusted_probability(
+                    trials=data.attack_num,
+                    probability=0.2,
+                    z_score=data.luck,
+                )
+
+                return self._mul_map[self.level] * p
 
             if self._active_for > 0:
                 return self._mul_map[self.level]
@@ -120,8 +132,14 @@ class AlonsoS3(HeroSkill):
             return 0
 
         if data.stage is DamageStageTable.alonso_s3:
-            if data.mode in (FightMode.CONVERGE, FightMode.CONVERGE_BEAR):
-                mul = self._mul_map[self.level] * 0.5
+            if data.mode == FightMode.CONVERGE:
+                p = z_adjusted_probability(
+                    trials=data.attack_num,
+                    probability=0.5,
+                    z_score=data.luck,
+                )
+
+                mul = self._mul_map[self.level] * p
                 kills = data.base_kills * (1 + mul) * data.coef - data.base_kills
 
                 self._kills += kills

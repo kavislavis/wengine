@@ -307,10 +307,10 @@ class Fighter:
         )
 
     def troops_str(self) -> str:
-        return "/".join(
+        return "|".join(
             [
-                f"{self.infantry_left():.3f}",
-                f"{self.lancers_left():.3f}",
-                f"{self.marksmen_left():.3f}",
+                f"{self.infantry_left():.0f}".center(10),
+                f"{self.lancers_left():.0f}".center(10),
+                f"{self.marksmen_left():.0f}".center(10),
             ]
         )

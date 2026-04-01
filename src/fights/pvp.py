@@ -6,6 +6,8 @@ from src.base import (
     TroopKind,
     BattleReport,
     FightMode,
+    Luck,
+    AttackNums,
 )
 from src.fight import Fighter, calculate_attack_kills
 from src.skills import OnNewRoundData, Curse
@@ -23,6 +25,8 @@ def pvp_fight(
     attacker: Fighter,
     defender: Fighter,
     mode: FightMode = FightMode.NORMAL,
+    luck_attacker: Luck = Luck.MEDIAN,
+    luck_defender: Luck = Luck.MEDIAN,
 ):
     min_army_troops = min(attacker.army.troop_count(), defender.army.troop_count())
 
@@ -32,16 +36,20 @@ def pvp_fight(
     curses_on_attacker: defaultdict[int, List[Curse]] = defaultdict(list)
     curses_on_defender: defaultdict[int, List[Curse]] = defaultdict(list)
 
+    attack_nums_attacker = AttackNums()
+    attack_nums_defender = AttackNums()
+
     round_index = 0
     while attacker.total_left() > 0 and defender.total_left() > 0:
         dog(
-            f"round {round_index} |", attacker.troops_str(), "vs", defender.troops_str()
+            f"round {round_index:<3} |", attacker.troops_str(), "vs", defender.troops_str()
         )
 
         attacker.skills.on_new_round(
             OnNewRoundData(
                 mode=mode,
                 round_index=round_index,
+                luck=luck_attacker,
                 troop_count=attacker.kinded_left(),
                 curses=curses_on_defender,
             )
@@ -50,6 +58,7 @@ def pvp_fight(
             OnNewRoundData(
                 mode=mode,
                 round_index=round_index,
+                luck=luck_defender,
                 troop_count=defender.kinded_left(),
                 curses=curses_on_attacker,
             )
@@ -68,11 +77,15 @@ def pvp_fight(
                 mode=mode,
                 round_index=round_index,
                 kind=kind,
+                attack_nums_attacker=attack_nums_attacker,
+                attack_nums_defender=attack_nums_defender,
                 attacker=attacker,
                 defender=defender,
                 min_army_troops=min_army_troops,
                 curses_on_attacker=curses_on_attacker,
                 curses_on_defender=curses_on_defender,
+                luck_attacker=luck_attacker,
+                luck_defender=luck_defender,
             )
 
             attacker_kills.append(kills)
@@ -87,11 +100,15 @@ def pvp_fight(
                 mode=mode,
                 round_index=round_index,
                 kind=kind,
+                attack_nums_attacker=attack_nums_defender,
+                attack_nums_defender=attack_nums_attacker,
                 attacker=defender,
                 defender=attacker,
                 min_army_troops=min_army_troops,
                 curses_on_attacker=curses_on_defender,
                 curses_on_defender=curses_on_attacker,
+                luck_attacker=luck_defender,
+                luck_defender=luck_attacker,
             )
 
             defender_kills.append(kills)
@@ -106,11 +123,11 @@ def pvp_fight(
             attacker.dead.lancers += kills.lancers * fatigue_mul
             attacker.dead.marksmen += kills.marksmen * fatigue_mul
 
-        dog(f"dead round {round_index}", defender.dead)
-        dog(f"dead round {round_index}", attacker.dead)
+        # dog(f"dead round {round_index}", defender.dead)
+        # dog(f"dead round {round_index}", attacker.dead)
+        # dog("")
 
         round_index += 1
-        dog("")
 
     dog("Attacker left", attacker.troops_str(), "total", attacker.total_left())
     dog("Defender left", defender.troops_str(), "total", defender.total_left())

@@ -14,6 +14,8 @@ class JeroS1(HeroSkill):
     }
 
     def on_fight(self, data: OnFightData):
+        self._activations = 0
+
         if self.level > 0:
             self._activations += 1
 
@@ -37,6 +39,8 @@ class JeroS2(HeroSkill):
     }
 
     def on_fight(self, data: OnFightData):
+        self._activations = 0
+
         if self.level > 0:
             self._activations += 1
 
@@ -58,6 +62,12 @@ class JeroS3(HeroSkill):
         4: 0.24,
         5: 0.30,
     }
+
+    def on_fight(self, data: OnFightData):
+        self._activations = 0
+
+        if self.level > 0:
+            self._activations += 1
 
     def get_mul(self, data: GetMulData) -> float:
         if self.level == 0:

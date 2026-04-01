@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol, List, Optional
 
-from src.base import Kinded, TroopKind, FightMode
+from src.base import Kinded, TroopKind, FightMode, Luck
 
 
 class DamageStage(StrEnum):
@@ -28,6 +28,7 @@ class DamageStage(StrEnum):
     DAMAGE_TAKEN_DOWN = "damage_taken_down"  # Sergey S1
 
     NORMAL_DAMAGE_UP = "normal_damage_up"  # Reina S1
+    NORMAL_DAMAGE_UP_2 = "normal_damage_up_2"  # mm Volley skill
     NORMAL_DAMAGE_DOWN = "normal_damage_down"
 
     DODGE_NORMAL_DAMAGE = "dodge_normal_damage"
@@ -54,6 +55,7 @@ class OnFightData:
 @dataclass
 class OnNewRoundData:
     mode: FightMode
+    luck: Luck
     round_index: int
     troop_count: Kinded[int]
     curses: defaultdict[int, List[Curse]]
@@ -62,14 +64,21 @@ class OnNewRoundData:
 @dataclass
 class GetPreferredTargetData:
     mode: FightMode
+    luck: Luck
+    round_index: int
     attacker: TroopKind
 
 
 @dataclass
 class OnAttackData:
     mode: FightMode
+    luck: Luck
     chance: float
     round_index: int
+    attack_num: float
+    attacks_by_kind: float
+    attacks_on_kind: float
+    attacks_on_target: float
     kind: TroopKind
     target: TroopKind
     curses: defaultdict[int, List[Curse]]
@@ -78,8 +87,13 @@ class OnAttackData:
 @dataclass
 class GetMulData:
     mode: FightMode
+    luck: Luck
     chance: float
     round_index: int
+    attack_num: float
+    attacks_by_kind: float
+    attacks_on_kind: float
+    attacks_on_target: float
     stage: DamageStage
     attacker: TroopKind
     defender: TroopKind
@@ -89,7 +103,12 @@ class GetMulData:
 @dataclass
 class GetSkillKillsData:
     mode: FightMode
+    luck: Luck
     round_index: int
+    attack_num: float
+    attacks_by_kind: float
+    attacks_on_kind: float
+    attacks_on_target: float
     stage: DamageStage
     attacker: TroopKind
     defender: TroopKind

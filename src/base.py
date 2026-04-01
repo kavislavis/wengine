@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
-from enum import StrEnum
+import math
+from dataclasses import dataclass, field
+from enum import StrEnum, Enum
 from typing import TypeVar, Generic, Mapping, Optional
 
 
@@ -9,12 +10,6 @@ class TroopKind(StrEnum):
     INFANTRY = "infantry"
     LANCERS = "lancers"
     MARKSMEN = "marksmen"
-
-
-class FightMode(StrEnum):
-    NORMAL = "normal"
-    CONVERGE = "converge"
-    CONVERGE_BEAR = "converge_bear"
 
 
 T = TypeVar("T")
@@ -100,3 +95,49 @@ class WidgetBuff(StrEnum):
     GARRISON_DEFENSE = "garrison_defense"
     GARRISON_LETHALITY = "garrison_lethality"
     GARRISON_HEALTH = "garrison_health"
+
+
+class Luck(float, Enum):
+    EXTREME_BAD_LUCK = -0.6
+    BAD_LUCK = -0.4
+    SLIGHT_BAD_LUCK = -0.2
+    MEDIAN = 0
+    SLIGHT_GOOD_LUCK = 0.2
+    GOOD_LUCK = 0.4
+    EXTREME_GOOD_LUCK = 0.6
+
+
+class FightMode(StrEnum):
+    NORMAL = "NORMAL"
+    CONVERGE = "CONVERGE"
+
+
+def z_adjusted_probability(
+    trials: float,
+    probability: float,
+    z_score: Luck,
+):
+    # μ = np
+    mean = trials * probability
+
+    # σ = sqrt(n * p * (1−p))
+    deviation = math.sqrt(trials * probability * (1 - probability))
+
+    # k = μ + zσ
+    procs = mean + z_score * deviation
+
+    # Clamp for small n
+    procs = min(max(procs, 0.0), trials)
+
+    return procs / trials
+
+
+@dataclass
+class AttackNums:
+    total: float = 0
+    by: Kinded[float] = field(
+        default_factory=lambda: Kinded[float](infantry=0, lancers=0, marksmen=0)
+    )
+    on: Kinded[float] = field(
+        default_factory=lambda: Kinded[float](infantry=0, lancers=0, marksmen=0)
+    )

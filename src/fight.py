@@ -2,10 +2,9 @@ import math
 from collections import defaultdict
 from typing import List
 
-from src.base import Kinded, TroopKind, FightMode
+from src.base import Kinded, TroopKind, FightMode, Luck, AttackNums
 from src.fighter import Fighter
 from src.skills import (
-    SkillSet,
     DamageStage,
     GetMulData,
     GetSkillKillsData,
@@ -24,23 +23,32 @@ def dog(*data):
 
 
 def calculate_skill_kills(
-    attack_chance: float,
     mode: FightMode,
+    attack_chance: float,
+    luck_attacker: Luck,
+    luck_defender: Luck,
     round_index: int,
+    attack_nums_attacker: AttackNums,
+    attack_nums_defender: AttackNums,
     kind: TroopKind,
     target: TroopKind,
-    attacker_skills: SkillSet,
-    defender_skills: SkillSet,
+    attacker: Fighter,
+    defender: Fighter,
     base_kills: float,
     curses_on_attacker: defaultdict[int, List[Curse]],
     curses_on_defender: defaultdict[int, List[Curse]],
 ) -> float:
     def get_dmg_mul(stage: DamageStage) -> float:
-        return attacker_skills.get_mul(
+        return attacker.skills.get_mul(
             GetMulData(
                 mode=mode,
+                luck=luck_attacker,
                 chance=attack_chance,
                 round_index=round_index,
+                attack_num=attack_nums_attacker.total,
+                attacks_by_kind=attack_nums_attacker.by[kind],
+                attacks_on_kind=attack_nums_defender.on[kind],
+                attacks_on_target=attack_nums_attacker.on[target],
                 stage=stage,
                 attacker=kind,
                 defender=target,
@@ -49,11 +57,16 @@ def calculate_skill_kills(
         )
 
     def get_def_mul(stage: DamageStage) -> float:
-        return defender_skills.get_mul(
+        return defender.skills.get_mul(
             GetMulData(
                 mode=mode,
+                luck=luck_defender,
                 chance=attack_chance,
                 round_index=round_index,
+                attack_num=attack_nums_attacker.total,
+                attacks_by_kind=attack_nums_attacker.by[kind],
+                attacks_on_kind=attack_nums_defender.on[kind],
+                attacks_on_target=attack_nums_attacker.on[target],
                 stage=stage,
                 attacker=kind,
                 defender=target,
@@ -62,11 +75,16 @@ def calculate_skill_kills(
         )
 
     def get_dodge_mul(stage: DamageStage) -> float:
-        return defender_skills.get_dodge_mul(
+        return defender.skills.get_dodge_mul(
             GetMulData(
                 mode=mode,
+                luck=luck_defender,
                 chance=attack_chance,
                 round_index=round_index,
+                attack_num=attack_nums_attacker.total,
+                attacks_by_kind=attack_nums_attacker.by[kind],
+                attacks_on_kind=attack_nums_defender.on[kind],
+                attacks_on_target=attack_nums_attacker.on[target],
                 stage=stage,
                 attacker=kind,
                 defender=target,
@@ -142,10 +160,15 @@ def calculate_skill_kills(
     # Skill damage goes first according to how Gwen S1 works
 
     def get_skill_kills(stage: DamageStage, coef: float) -> float:
-        return attacker_skills.get_skill_kills(
+        return attacker.skills.get_skill_kills(
             GetSkillKillsData(
                 mode=mode,
+                luck=luck_attacker,
                 round_index=round_index,
+                attack_num=attack_nums_attacker.total,
+                attacks_by_kind=attack_nums_attacker.by[kind],
+                attacks_on_kind=attack_nums_defender.on[kind],
+                attacks_on_target=attack_nums_attacker.on[target],
                 stage=stage,
                 attacker=kind,
                 defender=target,
@@ -178,6 +201,20 @@ def calculate_skill_kills(
         normal_def_mul,
     )
 
+    # A workaround for Volley until we find something better. My tests show:
+    # 1. Volley doesn't increase skill damage, so it must be happening in the
+    # normal damage stage
+    # 2. Volley multiplies with Reina, so the only way for this to happen is if
+    # there is another NORMAL_DAMAGE_UP stage
+    normal_dmg_mul_2 = get_dmg_mul(DamageStage.NORMAL_DAMAGE_UP_2)
+    normal_dmg_kills *= normal_dmg_mul_2
+    dog(
+        "normal dmg kills 2",
+        normal_dmg_kills,
+        "dmg",
+        normal_dmg_mul_2,
+    )
+
     dodge_mul = get_dodge_mul(DamageStage.DODGE_NORMAL_DAMAGE)
     dodge_dmg = normal_dmg_kills * dodge_mul
     dodged_kills = max(0, normal_dmg_kills - dodge_dmg)
@@ -199,8 +236,12 @@ def calculate_skill_kills(
 
 def calculate_chanced_attack_kills(
     mode: FightMode,
+    luck_attacker: Luck,
+    luck_defender: Luck,
     attack_chance: float,
     round_index: int,
+    attack_nums_attacker: AttackNums,
+    attack_nums_defender: AttackNums,
     effective_count: TroopKind,
     kind: TroopKind,
     target: TroopKind,
@@ -216,8 +257,13 @@ def calculate_chanced_attack_kills(
     skip_attack = attacker.skills.on_attack(
         OnAttackData(
             mode=mode,
+            luck=luck_attacker,
             chance=attack_chance,
             round_index=round_index,
+            attack_num=attack_nums_attacker.total,
+            attacks_by_kind=attack_nums_attacker.by[kind],
+            attacks_on_kind=attack_nums_defender.on[kind],
+            attacks_on_target=attack_nums_attacker.on[target],
             kind=kind,
             target=target,
             curses=curses_on_defender,
@@ -242,17 +288,21 @@ def calculate_chanced_attack_kills(
         "kills",
         base_kills,
         "chanced",
-        chanced_kills
+        chanced_kills,
     )
 
     skill_kills = calculate_skill_kills(
-        attack_chance=attack_chance,
         mode=mode,
+        attack_chance=attack_chance,
+        luck_attacker=luck_attacker,
+        luck_defender=luck_defender,
         round_index=round_index,
+        attack_nums_attacker=attack_nums_attacker,
+        attack_nums_defender=attack_nums_defender,
         kind=kind,
         target=target,
-        attacker_skills=attacker.skills,
-        defender_skills=defender.skills,
+        attacker=attacker,
+        defender=defender,
         base_kills=chanced_kills,
         curses_on_attacker=curses_on_attacker,
         curses_on_defender=curses_on_defender,
@@ -265,11 +315,15 @@ def calculate_attack_kills(
     mode: FightMode,
     round_index: int,
     kind: TroopKind,
+    attack_nums_attacker: AttackNums,
+    attack_nums_defender: AttackNums,
     attacker: Fighter,
     defender: Fighter,
     min_army_troops: int,
     curses_on_attacker: defaultdict[int, List[Curse]],
     curses_on_defender: defaultdict[int, List[Curse]],
+    luck_attacker: Luck = Luck.MEDIAN,
+    luck_defender: Luck = Luck.MEDIAN,
 ) -> Kinded[int]:
     result = Kinded[int](infantry=0, lancers=0, marksmen=0)
     attacking_troops = attacker.kind_left(kind)
@@ -281,6 +335,8 @@ def calculate_attack_kills(
     target_chances: Kinded[int] = attacker.skills.get_preferred_target(
         GetPreferredTargetData(
             mode=mode,
+            luck=luck_attacker,
+            round_index=round_index,
             attacker=kind,
         )
     )
@@ -305,10 +361,18 @@ def calculate_attack_kills(
         if chance == 0:
             continue
 
+        attack_nums_attacker.total += chance / 100
+        attack_nums_attacker.by[kind] += chance / 100
+        attack_nums_attacker.on[target] += chance / 100
+
         kills = calculate_chanced_attack_kills(
             mode=mode,
+            luck_attacker=luck_attacker,
+            luck_defender=luck_defender,
             attack_chance=chance / 100,
             round_index=round_index,
+            attack_nums_attacker=attack_nums_attacker,
+            attack_nums_defender=attack_nums_defender,
             effective_count=effective_count,
             kind=kind,
             target=target,

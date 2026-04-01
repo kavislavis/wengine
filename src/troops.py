@@ -36,6 +36,10 @@ InfantryT1 = Troop(attack=63, defense=10, lethality=10, health=189, skills=_inf_
 LancersT1 = Troop(attack=189, defense=10, lethality=10, health=63, skills=_lnc_t1)
 MarksmenT1 = Troop(attack=252, defense=10, lethality=10, health=47, skills=_mm_t1)
 
+InfantryT5 = Troop(attack=206, defense=10, lethality=10, health=619, skills=_inf_t1)
+LancersT5 = Troop(attack=619, defense=10, lethality=10, health=206, skills=_lnc_t1)
+MarksmenT5 = Troop(attack=825, defense=10, lethality=10, health=155, skills=_mm_t1)
+
 InfantryT6 = Troop(attack=243, defense=10, lethality=10, health=730, skills=_inf_t1)
 MarksmenT6 = Troop(attack=974, defense=10, lethality=10, health=183, skills=_mm_t1)
 LancersT6 = Troop(attack=730, defense=10, lethality=10, health=243, skills=_lnc_t1)

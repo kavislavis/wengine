@@ -2,7 +2,7 @@ import math
 import random
 from typing import List
 
-from src.base import BaseStats, TroopKind, FightMode, WidgetBuff
+from src.base import BaseStats, TroopKind, FightMode, WidgetBuff, z_adjusted_probability
 from src.hero import SSRHero
 from src.skills import (
     HeroSkill,
@@ -25,18 +25,29 @@ class GregS1(HeroSkill):
         5: 0.50,
     }
 
+    # Only for converging. The point is: for bear this thing will be always
+    # reset to 0 as the skill is fully recreated. And for normal fights this
+    # will be round_index + 1
+    _recorded_rounds: int
+
     def __init__(self, level: int, rng: SkillRng = random):
         super().__init__(level, rng)
         self._active_for = 0
+        self._recorded_rounds = 0
 
     def on_fight(self, data: OnFightData):
+        self._activations = 0
         self._active_for = 0
+        self._recorded_rounds = 0
 
     def on_new_round(self, data: OnNewRoundData):
         self._active_for = max(0, self._active_for - 1)
 
         if self._rng.random() < 0.2:
+            self._activations += 1
             self._active_for = 3
+
+        self._recorded_rounds += 1
 
     def get_mul(self, data: GetMulData) -> float:
         if self.level == 0:
@@ -44,13 +55,16 @@ class GregS1(HeroSkill):
 
         if data.stage is DamageStageTable.greg_s1:
             if data.mode == FightMode.CONVERGE:
+                p = z_adjusted_probability(
+                    trials=data.round_index + 1,
+                    probability=0.20,
+                    z_score=data.luck,
+                )
+
                 # 1 - 0.8^3 = 0.488
-                chance = 1 - math.pow(0.8, min(data.round_index + 1, 3))
+                chance = 1 - math.pow(1 - p, min(self._recorded_rounds, 3))
 
                 return self._mul_map[self.level] * chance
-
-            if data.mode == FightMode.CONVERGE_BEAR:
-                return self._mul_map[self.level] * 0.2
 
             if self._active_for > 0:
                 return self._mul_map[self.level]
@@ -125,8 +139,14 @@ class GregS2(HeroSkill):
 
         if data.stage is DamageStageTable.greg_s2:
             if data.mode == FightMode.CONVERGE:
+                p = z_adjusted_probability(
+                    trials=data.attack_num,
+                    probability=0.2,
+                    z_score=data.luck,
+                )
+
                 chances = self._attacks_two_turns_ago + self._attacks_last_turn
-                chance = 1 - math.prod(1 - (p * 0.2) for p in chances)
+                chance = 1 - math.prod(1 - (it * p) for it in chances)
                 return self._mul_map[self.level] * chance
 
             if self._active_for > 0:

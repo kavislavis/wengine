@@ -4,8 +4,7 @@ from typing import Optional
 from src.base import (
     Kinded,
     BaseStats,
-    FightMode, TroopKind,
-)
+    FightMode, )
 from src.fighter import Fighter, Army
 from src.fights.pvp import pvp_fight
 from src.heroes.gen1.bahiti import Bahiti
@@ -25,10 +24,10 @@ from src.heroes.gen2.flint import Flint
 from src.heroes.gen2.philly import Philly
 from src.heroes.gen3.greg import Greg
 from src.heroes.gen3.logan import Logan
-from src.heroes.gen3.mia import Mia, MiaS1
+from src.heroes.gen3.mia import Mia
 from src.heroes.gen4.ahmose import Ahmose
 from src.heroes.gen4.lynn import Lynn
-from src.skills import SkillRng, Skill, GetPreferredTargetData
+from src.skills import SkillRng, Skill
 from src.troop_skills import MarksmenT7Skill, LancersT7Skill
 from src.troops import (
     InfantryT1,

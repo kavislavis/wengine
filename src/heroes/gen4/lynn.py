@@ -1,6 +1,6 @@
 import random
 
-from src.base import BaseStats, TroopKind, FightMode, WidgetBuff
+from src.base import BaseStats, TroopKind, FightMode, WidgetBuff, z_adjusted_probability
 from src.hero import SSRHero
 from src.skills import (
     HeroSkill,
@@ -38,7 +38,13 @@ class LynnS1(HeroSkill):
 
         if data.stage is DamageStageTable.lynn_s1:
             if data.mode == FightMode.CONVERGE:
-                return self._mul_map[self.level] * 0.4
+                p = z_adjusted_probability(
+                    trials=data.round_index + 1,
+                    probability=0.4,
+                    z_score=data.luck,
+                )
+
+                return self._mul_map[self.level] * p
 
             if self._activated:
                 return self._mul_map[self.level]

@@ -11,7 +11,7 @@ class DamageStageTable:
 
     marksmen_t1 = DamageStage.TROOP_DAMAGE
     marksmen_t7 = (
-        DamageStage.NORMAL_DAMAGE_UP
+        DamageStage.NORMAL_DAMAGE_UP_2
     )  # test_volley_1, test_volley2, need to test with Reina too
 
     # GEN 1

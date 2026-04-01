@@ -1,7 +1,7 @@
 from collections import defaultdict
 from typing import Callable, List
 
-from src.base import TroopKind, Kinded, BaseStats
+from src.base import TroopKind, Kinded, BaseStats, Luck, AttackNums
 from src.fight import calculate_attack_kills, FightMode
 from src.fighter import Army, Fighter
 from src.skills import OnNewRoundData, OnFightData, Curse
@@ -30,9 +30,16 @@ def bear_fight(
     create_attacker: Callable[[], Fighter],
     rounds: int = 10,
     mode: FightMode = FightMode.NORMAL,
+    luck: Luck = Luck.MEDIAN,
 ):
     curses_on_attacker: defaultdict[int, List[Curse]] = defaultdict(list)
     curses_on_defender: defaultdict[int, List[Curse]] = defaultdict(list)
+
+    luck_attacker = luck
+    luck_defender = Luck.MEDIAN
+
+    attack_nums_attacker = AttackNums()
+    attack_nums_defender = AttackNums()
 
     total_kills = 0
     for round_index in range(rounds):
@@ -61,6 +68,7 @@ def bear_fight(
         attacker.skills.on_new_round(
             OnNewRoundData(
                 mode=mode,
+                luck=luck_attacker,
                 round_index=round_index,
                 troop_count=attacker.kinded_left(),
                 curses=curses_on_defender,
@@ -69,6 +77,7 @@ def bear_fight(
         defender.skills.on_new_round(
             OnNewRoundData(
                 mode=mode,
+                luck=luck_defender,
                 round_index=round_index,
                 troop_count=defender.kinded_left(),
                 curses=curses_on_attacker,
@@ -85,11 +94,15 @@ def bear_fight(
                 mode=mode,
                 round_index=round_index,
                 kind=kind,
+                attack_nums_attacker=attack_nums_attacker,
+                attack_nums_defender=attack_nums_defender,
                 attacker=attacker,
                 defender=defender,
                 min_army_troops=min_army_troops,
                 curses_on_attacker=curses_on_attacker,
                 curses_on_defender=curses_on_defender,
+                luck_attacker=luck_attacker,
+                luck_defender=luck_defender,
             )
 
             round_kills += kills.infantry * fatigue_mul

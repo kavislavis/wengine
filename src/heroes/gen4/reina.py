@@ -1,6 +1,6 @@
 import random
 
-from src.base import BaseStats, TroopKind, FightMode, WidgetBuff
+from src.base import BaseStats, TroopKind, FightMode, WidgetBuff, z_adjusted_probability
 from src.hero import SSRHero
 from src.skills import (
     HeroSkill,
@@ -53,7 +53,13 @@ class ReinaS2(HeroSkill):
 
         if data.stage is DamageStageTable.reina_s2_dodge:
             if data.mode == FightMode.CONVERGE:
-                return self._chance_map[self.level]
+                p = z_adjusted_probability(
+                    trials=data.attacks_by_kind,
+                    probability=self._chance_map[self.level],
+                    z_score=data.luck,
+                )
+
+                return p
 
             if self._rng.random() < self._chance_map[self.level]:
                 # Dodge 100% of damage
@@ -82,8 +88,13 @@ class ReinaS3(HeroSkill):
             data.attacker == TroopKind.LANCERS
             and data.stage is DamageStageTable.reina_s3
         ):
-            if data.mode in (FightMode.CONVERGE, FightMode.CONVERGE_BEAR):
-                mul = self._mul_map[self.level] * 0.25
+            if data.mode == FightMode.CONVERGE:
+                p = z_adjusted_probability(
+                    trials=data.attacks_by_kind,
+                    probability=0.25,
+                    z_score=data.luck,
+                )
+                mul = self._mul_map[self.level] * p
                 kills = data.base_kills * (1 + mul) * data.coef - data.base_kills
 
                 self._kills += kills

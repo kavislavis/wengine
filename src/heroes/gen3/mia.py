@@ -2,7 +2,14 @@ import math
 import random
 from typing import List
 
-from src.base import BaseStats, TroopKind, FightMode, WidgetBuff
+from src.base import (
+    BaseStats,
+    TroopKind,
+    FightMode,
+    WidgetBuff,
+    z_adjusted_probability,
+    Luck,
+)
 from src.hero import SSRHero
 from src.skills import (
     HeroSkill,
@@ -38,8 +45,15 @@ class MiaS1Curse(Curse):
 
     def get_mul(self, data: GetMulData) -> float:
         if data.stage is DamageStageTable.mia_s1_curse and self.target == data.defender:
-            if data.mode in (FightMode.CONVERGE, FightMode.CONVERGE_BEAR):
-                chance = 1 - math.prod(1 - (p * 0.5) for p in self.stacks)
+            if data.mode == FightMode.CONVERGE:
+                p = z_adjusted_probability(
+                    trials=data.attack_num,
+                    probability=0.5,
+                    z_score=data.luck,
+                    # z_score=Luck.MEDIAN,
+                )
+
+                chance = 1 - math.prod(1 - (stack * p) for stack in self.stacks)
                 # print("applied", data.attacker, "->", data.defender, self.stacks, chance)
                 return self._mul_map[self.level] * chance
 
@@ -56,10 +70,9 @@ class MiaS1(HeroSkill):
         if self.level == 0:
             return False
 
-        if self._rng.random() < 0.5 or data.mode in (
-            FightMode.CONVERGE,
-            FightMode.CONVERGE_BEAR,
-        ):
+        if self._rng.random() < 0.5 or data.mode == FightMode.CONVERGE:
+            self._activations += 1
+
             round_curses = data.curses[data.round_index + 1]
             for curse in round_curses:
                 if isinstance(curse, MiaS1Curse) and curse.target == data.target:
@@ -99,8 +112,14 @@ class MiaS2(HeroSkill):
             return 0
 
         if data.stage is DamageStageTable.mia_s2:
-            if data.mode in (FightMode.CONVERGE, FightMode.CONVERGE_BEAR):
-                mul = self._mul_map[self.level] * 0.5
+            if data.mode == FightMode.CONVERGE:
+                p = z_adjusted_probability(
+                    trials=data.attack_num,
+                    probability=0.5,
+                    z_score=data.luck,
+                )
+
+                mul = self._mul_map[self.level] * p
                 kills = data.base_kills * (1 + mul) * data.coef - data.base_kills
 
                 self._kills += kills
@@ -143,7 +162,13 @@ class MiaS3(HeroSkill):
 
         if data.stage is DamageStageTable.mia_s3:
             if data.mode == FightMode.CONVERGE:
-                return self._mul_map[self.level] * 0.4
+                p = z_adjusted_probability(
+                    trials=data.round_index + 1,
+                    probability=0.4,
+                    z_score=data.luck,
+                )
+
+                return self._mul_map[self.level] * p
 
             if self._activated:
                 return self._mul_map[self.level]

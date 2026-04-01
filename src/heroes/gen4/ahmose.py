@@ -30,10 +30,10 @@ class AhmoseS1(HeroSkill):
         self._active_for = 0
         self._triggered_last_turn = False
 
-    # def on_fight(self, data: OnFightData):
-    #     self._attacked = 0
-    #     self._active_for = 0
-    #     self._triggered_last_turn = False
+    def on_fight(self, data: OnFightData):
+        self._attacked = 0
+        self._active_for = 0
+        self._triggered_last_turn = False
 
     def on_new_round(self, data: OnNewRoundData):
         if self.level == 0:
