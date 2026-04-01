@@ -2,9 +2,9 @@ from collections import defaultdict
 from typing import Callable, List, Any
 
 from src.base import TroopKind, Kinded, BaseStats
-from src.fight import calculate_attack_kills
+from src.fight import calculate_attack_kills, FightMode
 from src.fighter import Army, Fighter
-from src.skills import OnNewRoundData
+from src.skills import OnNewRoundData, OnFightData
 from src.troops import InfantryBear
 
 
@@ -29,6 +29,7 @@ def _create_bear():
 def bear_fight(
     create_attacker: Callable[[], Fighter],
     rounds: int = 10,
+    mode: FightMode = FightMode.NORMAL,
 ):
     curses_on_attacker: defaultdict[int, List[Any]] = defaultdict(list)
     curses_on_defender: defaultdict[int, List[Any]] = defaultdict(list)
@@ -40,8 +41,18 @@ def bear_fight(
 
         min_army_troops = min(attacker.army.troop_count(), defender.army.troop_count())
 
-        attacker.skills.on_fight(attacker.kinded_left())
-        defender.skills.on_fight(defender.kinded_left())
+        attacker.skills.on_fight(
+            OnFightData(
+                mode=mode,
+                troop_count=attacker.kinded_left(),
+            )
+        )
+        defender.skills.on_fight(
+            OnFightData(
+                mode=mode,
+                troop_count=defender.kinded_left(),
+            )
+        )
 
         print(
             f"round {round_index} |", attacker.troops_str(), "vs", defender.troops_str()
@@ -49,6 +60,7 @@ def bear_fight(
 
         attacker.skills.on_new_round(
             OnNewRoundData(
+                mode=mode,
                 round_index=round_index,
                 troop_count=attacker.kinded_left(),
                 curses=curses_on_defender,
@@ -56,6 +68,7 @@ def bear_fight(
         )
         defender.skills.on_new_round(
             OnNewRoundData(
+                mode=mode,
                 round_index=round_index,
                 troop_count=defender.kinded_left(),
                 curses=curses_on_attacker,
@@ -69,6 +82,7 @@ def bear_fight(
         round_kills = 0
         for kind in TroopKind:
             kills = calculate_attack_kills(
+                mode=mode,
                 round_index=round_index,
                 kind=kind,
                 attacker=attacker,

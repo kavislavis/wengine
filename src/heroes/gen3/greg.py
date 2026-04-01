@@ -1,6 +1,7 @@
+import math
 import random
 
-from src.base import BaseStats, TroopKind
+from src.base import BaseStats, TroopKind, FightMode
 from src.damage_stage_table import DamageStageTable
 from src.hero import Hero
 from src.skills import (
@@ -37,8 +38,16 @@ class GregS1(HeroSkill):
         if self.level == 0:
             return 0
 
-        if self._active_for > 0 and data.stage is DamageStageTable.greg_s1:
-            return self._mul_map[self.level]
+        if data.stage is DamageStageTable.greg_s1:
+            if data.mode == FightMode.CONVERGE:
+                # 1 - 0.8^3 = 0.488
+                return self._mul_map[self.level] * 0.488
+
+            if data.mode == FightMode.CONVERGE_BEAR:
+                return self._mul_map[self.level] * 0.2
+
+            if self._active_for > 0:
+                return self._mul_map[self.level]
 
         return 0
 
@@ -46,6 +55,11 @@ class GregS1(HeroSkill):
 class GregS2(HeroSkill):
     _active_for: int
     _triggered_last_turn: bool
+
+    # for converging
+    _attacks_two_turns_ago: int
+    _attacks_last_turn: int
+    _attacks_this_turn: int
 
     _mul_map = {
         1: 0.10,
@@ -60,6 +74,10 @@ class GregS2(HeroSkill):
         self._active_for = 0
         self._triggered_last_turn = False
 
+        self._attacks_two_turns_ago = 0
+        self._attacks_last_turn = 0
+        self._attacks_this_turn = 0
+
     def on_new_round(self, data: OnNewRoundData):
         if self.level == 0:
             return
@@ -71,9 +89,15 @@ class GregS2(HeroSkill):
 
         self._triggered_last_turn = False
 
+        self._attacks_two_turns_ago = self._attacks_last_turn
+        self._attacks_last_turn = self._attacks_this_turn
+        self._attacks_this_turn = 0
+
     def on_attack(self, data: OnAttackData) -> bool:
         if self.level == 0:
             return False
+
+        self._attacks_this_turn += 1
 
         if self._rng.random() < 0.2:
             self._activations += 1
@@ -85,8 +109,14 @@ class GregS2(HeroSkill):
         if self.level == 0:
             return 0
 
-        if data.stage is DamageStageTable.greg_s2 and self._active_for > 0:
-            return self._mul_map[self.level]
+        if data.stage is DamageStageTable.greg_s2:
+            if data.mode == FightMode.CONVERGE:
+                triggers = self._attacks_two_turns_ago + self._attacks_last_turn
+                chance = 1 - math.pow(0.8, triggers)
+                return self._mul_map[self.level] * chance
+
+            if self._active_for > 0:
+                return self._mul_map[self.level]
 
         return 0
 

@@ -1,6 +1,6 @@
 import random
 
-from src.base import BaseStats, TroopKind
+from src.base import BaseStats, TroopKind, FightMode
 from src.damage_stage_table import DamageStageTable
 from src.hero import Hero
 from src.skills import (
@@ -52,6 +52,9 @@ class ReinaS2(HeroSkill):
             return 0
 
         if data.stage is DamageStageTable.reina_s2_dodge:
+            if data.mode == FightMode.CONVERGE:
+                return self._chance_map[self.level]
+
             if self._rng.random() < self._chance_map[self.level]:
                 # Dodge 100% of damage
                 return 1
@@ -61,11 +64,11 @@ class ReinaS2(HeroSkill):
 
 class ReinaS3(HeroSkill):
     _mul_map = {
-        1: 1.20,
-        2: 1.40,
-        3: 1.60,
-        4: 1.80,
-        5: 2.00,
+        1: 0.20,
+        2: 0.40,
+        3: 0.60,
+        4: 0.80,
+        5: 1.00,
     }
 
     def __init__(self, level: int, rng: SkillRng):
@@ -79,6 +82,13 @@ class ReinaS3(HeroSkill):
             data.attacker == TroopKind.LANCERS
             and data.stage is DamageStageTable.reina_s3
         ):
+            if data.mode in (FightMode.CONVERGE, FightMode.CONVERGE_BEAR):
+                mul = self._mul_map[self.level] * 0.25
+                kills = data.base_kills * (1 + mul) * data.coef - data.base_kills
+
+                self._kills += kills
+                return kills
+
             if self._rng.random() < 0.25:
                 self._activations += 1
 

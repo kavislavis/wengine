@@ -1,6 +1,6 @@
 import random
 
-from src.base import BaseStats, TroopKind
+from src.base import BaseStats, TroopKind, FightMode
 from src.damage_stage_table import DamageStageTable
 from src.hero import Hero
 from src.skills import HeroSkill, SkillRng, OnFightData, GetMulData
@@ -46,7 +46,11 @@ class BahitiS2(HeroSkill):
             return 0
 
         if data.stage is DamageStageTable.bahiti_s2:
+            if data.mode == FightMode.CONVERGE:
+                return self._mul_map[self.level] * 0.5
+
             if self._rng.random() < 0.5:
+                self._activations += 1
                 return self._mul_map[self.level]
 
         return 0

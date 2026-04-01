@@ -1,6 +1,6 @@
 import random
 
-from src.base import BaseStats, TroopKind
+from src.base import BaseStats, TroopKind, FightMode
 from src.damage_stage_table import DamageStageTable
 from src.hero import Hero
 from src.skills import (
@@ -35,8 +35,12 @@ class NataliaS1(HeroSkill):
         if self.level == 0:
             return 0
 
-        if self._activated and data.stage is DamageStageTable.nat_s1:
-            return self._mul_map[self.level]
+        if data.stage is DamageStageTable.nat_s1:
+            if data.mode == FightMode.CONVERGE:
+                return self._mul_map[self.level] * 0.4
+
+            if self._activated:
+                return self._mul_map[self.level]
 
         return 0
 

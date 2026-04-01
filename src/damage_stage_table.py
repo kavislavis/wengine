@@ -78,7 +78,7 @@ class DamageStageTable:
 
     reina_s1 = DamageStage.NORMAL_DAMAGE_UP
     reina_s2_dodge = DamageStage.DODGE_NORMAL_DAMAGE
-    reina_s3 = DamageStage.SKILL_DAMAGE
+    reina_s3 = DamageStage.SKILL_DAMAGE  # todo: pls test what 200% means
 
     lynn_s1 = DamageStage.LETHALITY  # test_lynn_jessie
     lynn_s2 = DamageStage.DAMAGE_DEALT_DOWN  # test with lumak please
@@ -92,3 +92,8 @@ class DamageStageTable:
     # wu_s3 = DamageStage.SKILL_DAMAGE_ABSORB
     #
     # bradley_s2 = DamageStage.TROOPS_DAMAGE_ABSORB  # wos nerds elandion
+
+
+# How to converge Mia?
+# Each attack just adds a stack ig, first stack gives 50%, 2nd 75%, 3rd 87.5%
+# Then in dmg application it just multiplies the full 50% by the stack mul (0.5/0.75/0.875)

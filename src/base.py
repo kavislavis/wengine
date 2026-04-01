@@ -12,8 +12,9 @@ class TroopKind(StrEnum):
 
 
 class FightMode(StrEnum):
-    SOLO = "solo"
-    RALLY = "rally"
+    NORMAL = "normal"
+    CONVERGE = "converge"
+    CONVERGE_BEAR = "converge_bear"
 
 
 T = TypeVar("T")

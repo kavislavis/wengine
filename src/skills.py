@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol, List, Optional, Any
 
-from src.base import Kinded, TroopKind
+from src.base import Kinded, TroopKind, FightMode
 
 
 class DamageStage(StrEnum):
@@ -45,11 +45,13 @@ class DamageStage(StrEnum):
 
 @dataclass
 class OnFightData:
+    mode: FightMode
     troop_count: Kinded[int]
 
 
 @dataclass
 class OnNewRoundData:
+    mode: FightMode
     round_index: int
     troop_count: Kinded[int]
     curses: defaultdict[int, List[Any]]
@@ -57,11 +59,13 @@ class OnNewRoundData:
 
 @dataclass
 class GetPreferredTargetData:
+    mode: FightMode
     attacker: TroopKind
 
 
 @dataclass
 class OnAttackData:
+    mode: FightMode
     round_index: int
     kind: TroopKind
     target: TroopKind
@@ -70,6 +74,7 @@ class OnAttackData:
 
 @dataclass
 class GetMulData:
+    mode: FightMode
     round_index: int
     stage: DamageStage
     attacker: TroopKind
@@ -79,6 +84,7 @@ class GetMulData:
 
 @dataclass
 class GetSkillKillsData:
+    mode: FightMode
     round_index: int
     stage: DamageStage
     attacker: TroopKind

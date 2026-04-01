@@ -5,6 +5,7 @@ from src.base import (
     Kinded,
     TroopKind,
     BattleReport,
+    FightMode,
 )
 from src.fight import Fighter, calculate_attack_kills
 from src.skills import OnNewRoundData
@@ -17,7 +18,11 @@ def dog(*data):
         print(*data)
 
 
-def pvp_fight(attacker: Fighter, defender: Fighter):
+def pvp_fight(
+    attacker: Fighter,
+    defender: Fighter,
+    mode: FightMode = FightMode.NORMAL,
+):
     min_army_troops = min(attacker.army.troop_count(), defender.army.troop_count())
 
     attacker.skills.on_fight(attacker.kinded_left())
@@ -34,6 +39,7 @@ def pvp_fight(attacker: Fighter, defender: Fighter):
 
         attacker.skills.on_new_round(
             OnNewRoundData(
+                mode=mode,
                 round_index=round_index,
                 troop_count=attacker.kinded_left(),
                 curses=curses_on_defender,
@@ -41,6 +47,7 @@ def pvp_fight(attacker: Fighter, defender: Fighter):
         )
         defender.skills.on_new_round(
             OnNewRoundData(
+                mode=mode,
                 round_index=round_index,
                 troop_count=defender.kinded_left(),
                 curses=curses_on_attacker,
@@ -54,6 +61,7 @@ def pvp_fight(attacker: Fighter, defender: Fighter):
         attacker_kills: List[Kinded[int]] = []
         for kind in TroopKind:
             kills = calculate_attack_kills(
+                mode=mode,
                 round_index=round_index,
                 kind=kind,
                 attacker=attacker,
@@ -69,6 +77,7 @@ def pvp_fight(attacker: Fighter, defender: Fighter):
         defender_kills: List[Kinded[int]] = []
         for kind in TroopKind:
             kills = calculate_attack_kills(
+                mode=mode,
                 round_index=round_index,
                 kind=kind,
                 attacker=defender,

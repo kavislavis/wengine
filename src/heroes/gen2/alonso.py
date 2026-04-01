@@ -1,6 +1,6 @@
 import random
 
-from src.base import BaseStats, TroopKind
+from src.base import BaseStats, TroopKind, FightMode
 from src.damage_stage_table import DamageStageTable
 from src.hero import Hero
 from src.skills import (
@@ -36,8 +36,12 @@ class AlonsoS1(HeroSkill):
         if self.level == 0:
             return 0
 
-        if self._activated and data.stage is DamageStageTable.alonso_s1:
-            return self._mul_map[self.level]
+        if data.stage is DamageStageTable.alonso_s1:
+            if data.mode in (FightMode.CONVERGE, FightMode.CONVERGE_BEAR):
+                return self._mul_map[self.level] * 0.4
+
+            if self._activated:
+                return self._mul_map[self.level]
 
         return 0
 
@@ -84,8 +88,12 @@ class AlonsoS2(HeroSkill):
         if self.level == 0:
             return 0
 
-        if data.stage is DamageStageTable.alonso_s2 and self._active_for > 0:
-            return self._mul_map[self.level]
+        if data.stage is DamageStageTable.alonso_s2:
+            if data.mode == FightMode.CONVERGE:
+                return self._mul_map[self.level] * 0.2
+
+            if self._active_for > 0:
+                return self._mul_map[self.level]
 
         return 0
 
@@ -107,6 +115,13 @@ class AlonsoS3(HeroSkill):
             return 0
 
         if data.stage is DamageStageTable.alonso_s3:
+            if data.mode in (FightMode.CONVERGE, FightMode.CONVERGE_BEAR):
+                mul = self._mul_map[self.level] * 0.5
+                kills = data.base_kills * (1 + mul) * data.coef - data.base_kills
+
+                self._kills += kills
+                return kills
+
             if self._rng.random() < 0.5:
                 self._activations += 1
 

@@ -1,6 +1,7 @@
+import math
 import random
 
-from src.base import BaseStats, TroopKind
+from src.base import BaseStats, TroopKind, FightMode
 from src.damage_stage_table import DamageStageTable
 from src.hero import Hero
 from src.skills import (
@@ -17,6 +18,9 @@ class MiaS1Curse:
     level: int
     target: TroopKind
 
+    # for converging
+    stacks: int
+
     _mul_map = {
         1: 0.10,
         2: 0.20,
@@ -28,6 +32,7 @@ class MiaS1Curse:
     def __init__(self, level: int, target: TroopKind):
         self.level = level
         self.target = target
+        self.stacks = 1
 
 
 class MiaS1(HeroSkill):
@@ -43,11 +48,17 @@ class MiaS1(HeroSkill):
         super().__init__(level, rng)
 
     def on_attack(self, data: OnAttackData) -> bool:
-        if self._rng.random() < 0.5:
+        if self._rng.random() < 0.5 or data.mode in (
+            FightMode.CONVERGE,
+            FightMode.CONVERGE_BEAR,
+        ):
             round_curses = data.curses[data.round_index + 1]
             for curse in round_curses:
                 if isinstance(curse, MiaS1Curse) and curse.target == data.target:
                     curse.level = max(self.level, curse.level)
+
+                    # too lazy to add level-aware stacks
+                    curse.stacks += 1
                     return False
 
             round_curses.append(MiaS1Curse(level=self.level, target=data.target))
@@ -61,6 +72,11 @@ class MiaS1(HeroSkill):
         if data.stage is DamageStageTable.mia_s1:
             for curse in data.curses[data.round_index]:
                 if isinstance(curse, MiaS1Curse) and curse.target == data.defender:
+                    if data.mode in (FightMode.CONVERGE, FightMode.CONVERGE_BEAR):
+                        triggers = curse.stacks
+                        chance = 1 - math.pow(0.5, triggers)
+                        return self._mul_map[curse.level] * chance
+
                     return self._mul_map[curse.level]
 
         return 0
@@ -83,6 +99,13 @@ class MiaS2(HeroSkill):
             return 0
 
         if data.stage is DamageStageTable.mia_s2:
+            if data.mode in (FightMode.CONVERGE, FightMode.CONVERGE_BEAR):
+                mul = self._mul_map[self.level] * 0.5
+                kills = data.base_kills * (1 + mul) * data.coef - data.base_kills
+
+                self._kills += kills
+                return kills
+
             if self._rng.random() < 0.5:
                 self._activations += 1
 
@@ -118,8 +141,12 @@ class MiaS3(HeroSkill):
         if self.level == 0:
             return 0
 
-        if self._activated and data.stage is DamageStageTable.mia_s3:
-            return self._mul_map[self.level]
+        if data.stage is DamageStageTable.mia_s3:
+            if data.mode == FightMode.CONVERGE:
+                return self._mul_map[self.level] * 0.4
+
+            if self._activated:
+                return self._mul_map[self.level]
 
         return 0
 

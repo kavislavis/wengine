@@ -2,7 +2,7 @@ import math
 from collections import defaultdict
 from typing import Optional, Any, List
 
-from src.base import Kinded, TroopKind
+from src.base import Kinded, TroopKind, FightMode
 from src.fighter import Fighter
 from src.skills import (
     SkillSet,
@@ -21,6 +21,7 @@ def dog(*data):
 
 
 def calculate_skill_kills(
+    mode: FightMode,
     round_index: int,
     kind: TroopKind,
     target: TroopKind,
@@ -33,6 +34,7 @@ def calculate_skill_kills(
     def get_dmg_mul(stage: DamageStage) -> float:
         return attacker_skills.get_mul(
             GetMulData(
+                mode=mode,
                 round_index=round_index,
                 stage=stage,
                 attacker=kind,
@@ -44,6 +46,7 @@ def calculate_skill_kills(
     def get_def_mul(stage: DamageStage) -> float:
         return defender_skills.get_mul(
             GetMulData(
+                mode=mode,
                 round_index=round_index,
                 stage=stage,
                 attacker=kind,
@@ -55,6 +58,7 @@ def calculate_skill_kills(
     def get_dodge_mul(stage: DamageStage) -> float:
         return defender_skills.get_dodge_mul(
             GetMulData(
+                mode=mode,
                 round_index=round_index,
                 stage=stage,
                 attacker=kind,
@@ -133,6 +137,7 @@ def calculate_skill_kills(
     def get_skill_kills(stage: DamageStage, coef: float) -> float:
         return attacker_skills.get_skill_kills(
             GetSkillKillsData(
+                mode=mode,
                 round_index=round_index,
                 stage=stage,
                 attacker=kind,
@@ -186,6 +191,7 @@ def calculate_skill_kills(
 
 
 def calculate_attack_kills(
+    mode: FightMode,
     round_index: int,
     kind: TroopKind,
     attacker: Fighter,
@@ -213,6 +219,7 @@ def calculate_attack_kills(
     dog(kind, "->", target)
     skip_attack = attacker.skills.on_attack(
         OnAttackData(
+            mode=mode,
             round_index=round_index,
             kind=kind,
             target=target,
@@ -239,6 +246,7 @@ def calculate_attack_kills(
     )
 
     skill_kills = calculate_skill_kills(
+        mode=mode,
         round_index=round_index,
         kind=kind,
         target=target,
