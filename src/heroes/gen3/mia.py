@@ -3,7 +3,14 @@ import random
 from src.base import BaseStats, TroopKind
 from src.damage_stage_table import DamageStageTable
 from src.hero import Hero
-from src.skills import HeroSkill, SkillRng, OnAttackData, GetMulData, OnNewRoundData
+from src.skills import (
+    HeroSkill,
+    SkillRng,
+    OnAttackData,
+    GetMulData,
+    OnNewRoundData,
+    GetSkillKillsData,
+)
 
 
 class MiaS1Curse:
@@ -60,9 +67,6 @@ class MiaS1(HeroSkill):
 
 
 class MiaS2(HeroSkill):
-    _active_for: int
-    _triggered_last_turn: bool
-
     _mul_map = {
         1: 0.10,
         2: 0.20,
@@ -74,23 +78,19 @@ class MiaS2(HeroSkill):
     def __init__(self, level: int, rng: SkillRng):
         super().__init__(level, rng)
 
-    def on_attack(self, data: OnAttackData) -> bool:
-        if self.level == 0:
-            return False
-
-        if self._rng.random() < 0.2:
-            self._activations += 1
-            self._triggered_last_turn = True
-
-        return False
-
-    def get_mul(self, data: GetMulData) -> float:
+    def get_skill_kills(self, data: GetSkillKillsData) -> float:
         if self.level == 0:
             return 0
 
         if data.stage is DamageStageTable.mia_s2:
             if self._rng.random() < 0.5:
-                return self._mul_map[self.level]
+                self._activations += 1
+
+                mul = self._mul_map[self.level]
+                kills = data.base_kills * (1 + mul) * data.coef - data.base_kills
+
+                self._kills += kills
+                return kills
 
         return 0
 
