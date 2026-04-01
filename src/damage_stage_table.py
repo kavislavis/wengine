@@ -71,12 +71,13 @@ class DamageStageTable:
     greg_s3 = DamageStage.HEALTH
 
     # GEN 4
-    ahmose_s1 = DamageStage.DAMAGE_TAKEN_DOWN
-    ahmose_s2 = DamageStage.DAMAGE_DEALT_UP  # pls test? maybe TROOP_DAMAGE?
-    ahmose_s3_inf = DamageStage.DAMAGE_DEALT_UP
+    ahmose_s1 = DamageStage.DAMAGE_TAKEN_DOWN  # test with TROOP multipliers
+    ahmose_s2 = DamageStage.DAMAGE_DEALT_UP  #
+    ahmose_s3_inf = DamageStage.DAMAGE_DEALT_UP  # mentions extra damage tho
     ahmose_s3_target = DamageStage.DAMAGE_TAKEN_UP
 
     reina_s1 = DamageStage.NORMAL_DAMAGE_UP
+    reina_s2_dodge = DamageStage.DODGE_NORMAL_DAMAGE
     reina_s3 = DamageStage.SKILL_DAMAGE
 
     lynn_s1 = DamageStage.DAMAGE_DEALT_UP

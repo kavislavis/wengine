@@ -52,6 +52,17 @@ def calculate_skill_kills(
             )
         )
 
+    def get_dodge_mul(stage: DamageStage) -> float:
+        return defender_skills.get_dodge_mul(
+            GetMulData(
+                round_index=round_index,
+                stage=stage,
+                attacker=kind,
+                defender=target,
+                curses=curses_on_attacker,
+            )
+        )
+
     # Troops skills e.g. mm increased damage to inf
     troop_dmg_mul = get_dmg_mul(DamageStage.TROOP_DAMAGE)
     troop_def_mul = get_def_mul(DamageStage.TROOP_DEFENSE)
@@ -155,7 +166,11 @@ def calculate_skill_kills(
         normal_def_mul,
     )
 
-    total_damage_kills = normal_dmg_kills + skill_kills
+    dodge_mul = get_dodge_mul(DamageStage.DODGE_NORMAL_DAMAGE)
+    dodge_dmg = normal_dmg_kills * dodge_mul
+    dodged_kills = max(0, normal_dmg_kills - dodge_dmg)
+
+    total_damage_kills = dodged_kills + skill_kills
 
     extra_dmg_mul = get_dmg_mul(DamageStage.EXTRA_DAMAGE_UP)
     extra_def_mul = get_def_mul(DamageStage.EXTRA_DAMAGE_DOWN)

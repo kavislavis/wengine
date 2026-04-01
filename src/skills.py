@@ -175,6 +175,13 @@ class SkillSet(Skill):
 
         return 1 + mul_sum
 
+    def get_dodge_mul(self, data: GetMulData):
+        mul_sum = 0
+        for skill in self.skills:
+            mul_sum += skill.get_mul(data=data)
+
+        return mul_sum
+
     def get_skill_kills(self, data: GetSkillKillsData) -> float:
         kills_sum = 0
         for skill in self.skills:
