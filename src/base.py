@@ -186,6 +186,9 @@ class Skill:
     ):
         pass
 
+    def on_attack(self, round_index: int, kind: TroopKind, target: TroopKind):
+        pass
+
     def get_mul(
         self,
         round_index: int,
@@ -273,6 +276,14 @@ class SkillSet(Skill):
                 round_index=round_index,
                 attacker=attacker,
                 defender=defender,
+            )
+
+    def on_attack(self, round_index: int, kind: TroopKind, target: TroopKind):
+        for skill in self.skills:
+            skill.on_attack(
+                round_index=round_index,
+                kind=kind,
+                target=target,
             )
 
     def get_mul(

@@ -43,6 +43,20 @@ class DamageStageTable:
     nat_s2 = DamageStage.ATTACK_UP  # test_nat_seo
     nat_s3 = DamageStage.LETHALITY  # test_nat_jasser
 
+    # GEN 2
+    flint_s1 = DamageStage.TROOP_DAMAGE
+    flint_s2 = DamageStage.ATTACK_UP
+    flint_s3 = DamageStage.LETHALITY
+
+    philly_s1_atk = DamageStage.ATTACK_UP
+    philly_s1_def = DamageStage.DEFENSE
+    philly_s2 = DamageStage.SKILL_DAMAGE
+    philly_s3 = DamageStage.DAMAGE_TAKEN_DOWN  # test_philly_bahiti
+
+    alonso_s1 = DamageStage.LETHALITY  # source: kavislavis
+    alonso_s2 = DamageStage.DAMAGE_DEALT_DOWN  # test with lumak please
+    alonso_s3 = DamageStage.SKILL_DAMAGE
+
     # reina_s1 = DamageStage.NORMAL_DAMAGE_ABSORB
     #
     # wu_s1_normal = DamageStage.NORMAL_DAMAGE_ABSORB

@@ -20,6 +20,7 @@ from src.heroes.gen1.patrick import Patrick
 from src.heroes.gen1.seo import Seo
 from src.heroes.gen1.sergey import Sergey
 from src.heroes.gen1.zinman import Zinman
+from src.heroes.gen2.philly import Philly
 from src.troops import (
     InfantryT1,
     MarksmenT6,
@@ -602,7 +603,6 @@ def test_zinman_jessie():
 
 
 def test_zinman():
-    # 91.396 vs 91.426
     attacker = Fighter(
         army=Army(
             infantry={},
@@ -775,3 +775,37 @@ def test_nat_jasser():
     report = pvp_fight(attacker, defender)
     # Nat S3 & Jasser S1 add (80.122) and not multiply (79.883)
     assert math.ceil(report.left_defender.infantry) == 81
+
+
+def test_philly_bahiti():
+    attacker = Fighter(
+        army=Army(
+            infantry={},
+            lancers={},
+            marksmen={MarksmenT6: 1010},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(),
+            lancers=BaseStats(),
+            marksmen=BaseStats(96.9, 78.6, 30.9, 25.1),
+        ),
+        heroes=(None, None, None),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT1: 100},
+            lancers={LancersT9: 10_000},
+            marksmen={MarksmenT9: 70_000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(135.5, 157.8, 123.2, 141.4),
+            lancers=BaseStats(229.8, 204.9, 134.2, 110.9),
+            marksmen=BaseStats(284.4, 250.3, 239.4, 126.0),
+        ),
+        heroes=(None, Philly(s1_lvl=3, s3_lvl=3, s3_rng=_true_rng), Bahiti(s1_lvl=4)),
+    )
+
+    report = pvp_fight(attacker, defender)
+    # Philly S3 & Bahiti S1 add (84.663) and not multiply (85.151)
+    assert math.ceil(report.left_defender.infantry) == 85

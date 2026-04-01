@@ -70,6 +70,8 @@ class MollyS2(HeroSkill):
 
                 mul = self._mul_map[self.level]
                 kills = base_kills * (1 + mul) * coef - base_kills
+
+                self._kills += kills
                 return kills
 
         return 0
