@@ -10,11 +10,12 @@ from src.skills import (
     GetMulData,
     OnNewRoundData,
     GetSkillKillsData,
+    Curse,
 )
 from src.tables import DamageStageTable, WidgetBuffTable
 
 
-class MiaS1Curse:
+class MiaS1Curse(Curse):
     level: int
     target: TroopKind
 
@@ -34,20 +35,28 @@ class MiaS1Curse:
         self.target = target
         self.stacks = 1
 
+    def get_mul(self, data: GetMulData) -> float:
+        if data.stage is DamageStageTable.mia_s1_curse:
+            for curse in data.curses[data.round_index]:
+                if isinstance(curse, MiaS1Curse) and curse.target == data.defender:
+                    if data.mode in (FightMode.CONVERGE, FightMode.CONVERGE_BEAR):
+                        triggers = curse.stacks
+                        chance = 1 - math.pow(0.5, triggers)
+                        return self._mul_map[curse.level] * chance
+
+                    return self._mul_map[curse.level]
+
+        return 0
+
 
 class MiaS1(HeroSkill):
-    _mul_map = {
-        1: 0.10,
-        2: 0.20,
-        3: 0.30,
-        4: 0.40,
-        5: 0.50,
-    }
-
     def __init__(self, level: int, rng: SkillRng):
         super().__init__(level, rng)
 
     def on_attack(self, data: OnAttackData) -> bool:
+        if self.level == 0:
+            return False
+
         if self._rng.random() < 0.5 or data.mode in (
             FightMode.CONVERGE,
             FightMode.CONVERGE_BEAR,
@@ -64,22 +73,6 @@ class MiaS1(HeroSkill):
             round_curses.append(MiaS1Curse(level=self.level, target=data.target))
 
         return False
-
-    def get_mul(self, data: GetMulData) -> float:
-        if self.level == 0:
-            return 0
-
-        if data.stage is DamageStageTable.mia_s1:
-            for curse in data.curses[data.round_index]:
-                if isinstance(curse, MiaS1Curse) and curse.target == data.defender:
-                    if data.mode in (FightMode.CONVERGE, FightMode.CONVERGE_BEAR):
-                        triggers = curse.stacks
-                        chance = 1 - math.pow(0.5, triggers)
-                        return self._mul_map[curse.level] * chance
-
-                    return self._mul_map[curse.level]
-
-        return 0
 
 
 class MiaS2(HeroSkill):

@@ -1,10 +1,10 @@
 from collections import defaultdict
-from typing import Callable, List, Any
+from typing import Callable, List
 
 from src.base import TroopKind, Kinded, BaseStats
 from src.fight import calculate_attack_kills, FightMode
 from src.fighter import Army, Fighter
-from src.skills import OnNewRoundData, OnFightData
+from src.skills import OnNewRoundData, OnFightData, Curse
 from src.troops import InfantryBear
 
 
@@ -31,8 +31,8 @@ def bear_fight(
     rounds: int = 10,
     mode: FightMode = FightMode.NORMAL,
 ):
-    curses_on_attacker: defaultdict[int, List[Any]] = defaultdict(list)
-    curses_on_defender: defaultdict[int, List[Any]] = defaultdict(list)
+    curses_on_attacker: defaultdict[int, List[Curse]] = defaultdict(list)
+    curses_on_defender: defaultdict[int, List[Curse]] = defaultdict(list)
 
     total_kills = 0
     for round_index in range(rounds):

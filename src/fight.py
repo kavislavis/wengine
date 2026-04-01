@@ -1,6 +1,6 @@
 import math
 from collections import defaultdict
-from typing import Optional, Any, List
+from typing import Optional, List
 
 from src.base import Kinded, TroopKind, FightMode
 from src.fighter import Fighter
@@ -10,6 +10,7 @@ from src.skills import (
     GetMulData,
     GetSkillKillsData,
     OnAttackData,
+    Curse,
 )
 
 _dog_enabled = False
@@ -28,8 +29,8 @@ def calculate_skill_kills(
     attacker_skills: SkillSet,
     defender_skills: SkillSet,
     base_kills: float,
-    curses_on_attacker: defaultdict[int, List[Any]],
-    curses_on_defender: defaultdict[int, List[Any]],
+    curses_on_attacker: defaultdict[int, List[Curse]],
+    curses_on_defender: defaultdict[int, List[Curse]],
 ) -> float:
     def get_dmg_mul(stage: DamageStage) -> float:
         return attacker_skills.get_mul(
@@ -197,8 +198,8 @@ def calculate_attack_kills(
     attacker: Fighter,
     defender: Fighter,
     min_army_troops: int,
-    curses_on_attacker: defaultdict[int, List[Any]],
-    curses_on_defender: defaultdict[int, List[Any]],
+    curses_on_attacker: defaultdict[int, List[Curse]],
+    curses_on_defender: defaultdict[int, List[Curse]],
 ) -> Kinded[int]:
     result = Kinded[int](infantry=0, lancers=0, marksmen=0)
 

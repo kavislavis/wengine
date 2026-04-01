@@ -1,8 +1,10 @@
+from __future__ import annotations
+
 import random
 from collections import defaultdict
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Protocol, List, Optional, Any
+from typing import Protocol, List, Optional
 
 from src.base import Kinded, TroopKind, FightMode
 
@@ -54,7 +56,7 @@ class OnNewRoundData:
     mode: FightMode
     round_index: int
     troop_count: Kinded[int]
-    curses: defaultdict[int, List[Any]]
+    curses: defaultdict[int, List[Curse]]
 
 
 @dataclass
@@ -69,7 +71,7 @@ class OnAttackData:
     round_index: int
     kind: TroopKind
     target: TroopKind
-    curses: defaultdict[int, List[Any]]
+    curses: defaultdict[int, List[Curse]]
 
 
 @dataclass
@@ -79,7 +81,7 @@ class GetMulData:
     stage: DamageStage
     attacker: TroopKind
     defender: TroopKind
-    curses: defaultdict[int, List[Any]]
+    curses: defaultdict[int, List[Curse]]
 
 
 @dataclass
@@ -91,7 +93,7 @@ class GetSkillKillsData:
     defender: TroopKind
     base_kills: float
     coef: float
-    curses: defaultdict[int, List[Any]]
+    curses: defaultdict[int, List[Curse]]
 
 
 class Skill:
@@ -126,6 +128,11 @@ class Skill:
         return 0
 
     def get_skill_kills(self, data: GetSkillKillsData) -> float:
+        return 0
+
+
+class Curse:
+    def get_mul(self, data: GetMulData) -> float:
         return 0
 
 
@@ -178,6 +185,9 @@ class SkillSet(Skill):
         mul_sum = 0
         for skill in self.skills:
             mul_sum += skill.get_mul(data=data)
+
+        for curse in data.curses[data.round_index]:
+            mul_sum += curse.get_mul(data=data)
 
         return 1 + mul_sum
 

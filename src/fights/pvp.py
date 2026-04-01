@@ -1,5 +1,5 @@
 from collections import defaultdict
-from typing import List, Any
+from typing import List
 
 from src.base import (
     Kinded,
@@ -8,7 +8,7 @@ from src.base import (
     FightMode,
 )
 from src.fight import Fighter, calculate_attack_kills
-from src.skills import OnNewRoundData
+from src.skills import OnNewRoundData, Curse
 
 _dog_enabled = True
 
@@ -28,8 +28,8 @@ def pvp_fight(
     attacker.skills.on_fight(attacker.kinded_left())
     defender.skills.on_fight(defender.kinded_left())
 
-    curses_on_attacker: defaultdict[int, List[Any]] = defaultdict(list)
-    curses_on_defender: defaultdict[int, List[Any]] = defaultdict(list)
+    curses_on_attacker: defaultdict[int, List[Curse]] = defaultdict(list)
+    curses_on_defender: defaultdict[int, List[Curse]] = defaultdict(list)
 
     round_index = 0
     while attacker.total_left() > 0 and defender.total_left() > 0:
