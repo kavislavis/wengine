@@ -21,6 +21,7 @@ from src.heroes.gen1.seo import Seo
 from src.heroes.gen1.sergey import Sergey
 from src.heroes.gen1.zinman import Zinman
 from src.heroes.gen2.alonso import Alonso
+from src.heroes.gen2.flint import Flint
 from src.heroes.gen2.philly import Philly
 from src.troops import (
     InfantryT1,
@@ -34,6 +35,7 @@ from src.troops import (
     InfantryT6,
     MarksmenT1,
     InfantryT8,
+    LancersT1,
 )
 
 
@@ -858,3 +860,41 @@ def test_alonso_lumak():
     # Alonso S2 & Lumak S1 add (1996.9833) and not multiply (1997.007)
     assert report.total_rounds == 2
     assert math.ceil(report.left_defender.marksmen) == 1997
+
+
+def test_flint():
+    attacker = Fighter(
+        army=Army(
+            infantry={InfantryT1: 91},
+            lancers={},
+            marksmen={},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(190.8, 215.2, 123.2, 141.4),
+            lancers=BaseStats(),
+            marksmen=BaseStats(),
+        ),
+        heroes=(Flint(s1_lvl=1, s2_lvl=1), None, None),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={},
+            lancers={LancersT1: 1000},
+            marksmen={MarksmenT8: 25000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(),
+            lancers=BaseStats(64.3, 63.3, 19.8, 18.3),
+            marksmen=BaseStats(154.3, 136.0, 60.7, 27.7),
+        ),
+        heroes=(
+            None,
+            None,
+            Seo(s1_lvl=3),
+        ),
+    )
+
+    report = pvp_fight(attacker, defender)
+    # Flint S1 & Infantry T1 skill multiply (993.946) and not add (994.038)
+    assert math.ceil(report.left_defender.lancers) == 994

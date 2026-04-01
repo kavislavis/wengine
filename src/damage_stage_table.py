@@ -44,7 +44,9 @@ class DamageStageTable:
     nat_s3 = DamageStage.LETHALITY  # test_nat_jasser
 
     # GEN 2
-    flint_s1 = DamageStage.TROOP_DAMAGE
+    # Not TROOP_DAMAGE test_flint
+    # todo: test with Jero lead + Flint joiner
+    flint_s1 = DamageStage.DAMAGE_DEALT_UP
     flint_s2 = DamageStage.ATTACK_UP
     flint_s3 = DamageStage.LETHALITY
 
