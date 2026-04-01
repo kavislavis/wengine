@@ -24,7 +24,7 @@ class DamageStageTable:
     ling_s1 = DamageStage.ATTACK_DOWN  # test_sergey_ling_1/2
 
     molly_s1 = DamageStage.DAMAGE_TAKEN_DOWN  # test_molly_bahiti
-    molly_s2 = DamageStage.DAMAGE_DEALT_UP  #  test_molly, test_molly_seo
+    molly_s2 = DamageStage.SKILL_DAMAGE  # test_molly
     molly_s3 = DamageStage.LETHALITY  # test_molly_jasser
 
     jero_s1 = DamageStage.LETHALITY  # test_jero_jessie

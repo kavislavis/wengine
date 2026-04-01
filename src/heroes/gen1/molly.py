@@ -52,12 +52,14 @@ class MollyS2(HeroSkill):
     def __init__(self, level: int, rng: SkillRng):
         super().__init__(level, rng)
 
-    def get_mul(
+    def get_skill_kills(
         self,
         round_index: int,
         stage: DamageStage,
         attacker: TroopKind,
         defender: TroopKind,
+        base_kills: float,
+        coef: float,
     ) -> float:
         if self.level == 0:
             return 0
@@ -65,7 +67,10 @@ class MollyS2(HeroSkill):
         if stage is DamageStageTable.molly_s2:
             if self._rng.random() < 0.5:
                 self._activations += 1
-                return self._mul_map[self.level]
+
+                mul = self._mul_map[self.level]
+                kills = base_kills * (1 + mul) * coef - base_kills
+                return kills
 
         return 0
 

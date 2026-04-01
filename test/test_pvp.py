@@ -352,46 +352,7 @@ def test_molly():
     )
 
     report = pvp_fight(attacker, defender)
-    # Molly S2 & S3 multiply. If they added this would be 83
     assert math.ceil(report.left_defender.infantry) == 82
-
-
-def test_molly_seo():
-    attacker = Fighter(
-        army=Army(
-            infantry={},
-            lancers={},
-            marksmen={MarksmenT6: 100},
-        ),
-        bonus_score=Kinded[BaseStats](
-            infantry=BaseStats(),
-            lancers=BaseStats(),
-            marksmen=BaseStats(224.0, 196.3, 141.7, 114.5),
-        ),
-        heroes=(
-            None,
-            Molly(s2_lvl=3, s3_lvl=3, s2_rng=_true_rng),
-            Seo(s1_lvl=3),
-        ),
-    )
-
-    defender = Fighter(
-        army=Army(
-            infantry={InfantryT1: 100},
-            lancers={LancersT8: 18_000},
-            marksmen={MarksmenT8: 23_000},
-        ),
-        bonus_score=Kinded[BaseStats](
-            infantry=BaseStats(102.3, 119.0, 23.6, 36.6),
-            lancers=BaseStats(108.9, 108.9, 23.4, 18.3),
-            marksmen=BaseStats(153.3, 136.0, 65.5, 27.7),
-        ),
-        heroes=(None, None, None),
-    )
-
-    report = pvp_fight(attacker, defender)
-    # Molly S2 & Seo S1 multiply. If they added this would be 76
-    assert math.ceil(report.left_defender.infantry) == 75
 
 
 def test_molly_jasser():
