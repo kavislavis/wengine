@@ -1,0 +1,49 @@
+from src.base import HeroSkill, BaseStats, Kinded, DamageStage, TroopKind
+from src.damage_stage_table import DamageStageTable
+from src.hero import Hero
+
+
+class SeoS1(HeroSkill):
+    _mul_map = {
+        1: 0.05,
+        2: 0.10,
+        3: 0.15,
+        4: 0.20,
+        5: 0.25,
+    }
+
+    def on_fight(self, troop_count: Kinded[int]):
+        if self.level > 0:
+            self._activations += 1
+
+    def get_mul(
+        self,
+        round_index: int,
+        stage: DamageStage,
+        attacker: TroopKind,
+        defender: TroopKind,
+    ) -> float:
+        if self.level == 0:
+            return 0
+
+        if stage is DamageStageTable.seo_s1:
+            return self._mul_map[self.level]
+
+        return 0
+
+
+class Seo(Hero):
+    name = "Seo"
+    kind = TroopKind.MARKSMEN
+
+    def __init__(
+        self,
+        stats: BaseStats = BaseStats(),
+        s1_lvl: int = 1,
+    ):
+        s1 = SeoS1(s1_lvl)
+
+        super().__init__(
+            skills=[s1],
+            stats=stats,
+        )

@@ -1,0 +1,80 @@
+from src.base import HeroSkill, BaseStats, Kinded, DamageStage, TroopKind
+from src.damage_stage_table import DamageStageTable
+from src.hero import Hero
+
+
+class JessieS1(HeroSkill):
+    _mul_map = {
+        1: 0.05,
+        2: 0.10,
+        3: 0.15,
+        4: 0.20,
+        5: 0.25,
+    }
+
+    def on_fight(self, troop_count: Kinded[int]):
+        if self.level > 0:
+            self._activations += 1
+
+    def get_mul(
+        self,
+        round_index: int,
+        stage: DamageStage,
+        attacker: TroopKind,
+        defender: TroopKind,
+    ) -> float:
+        if self.level == 0:
+            return 0
+
+        if stage is DamageStageTable.jessie_s1:
+            return self._mul_map[self.level]
+
+        return 0
+
+
+class JessieS2(HeroSkill):
+    _mul_map = {
+        1: 0.04,
+        2: 0.08,
+        3: 0.12,
+        4: 0.16,
+        5: 0.20,
+    }
+
+    def on_fight(self, troop_count: Kinded[int]):
+        if self.level > 0:
+            self._activations += 1
+
+    def get_mul(
+        self,
+        round_index: int,
+        stage: DamageStage,
+        attacker: TroopKind,
+        defender: TroopKind,
+    ) -> float:
+        if self.level == 0:
+            return 0
+
+        if stage is DamageStageTable.jessie_s2:
+            return self._mul_map[self.level]
+
+        return 0
+
+
+class Jessie(Hero):
+    name = "Jessie"
+    kind = TroopKind.LANCERS
+
+    def __init__(
+        self,
+        stats: BaseStats = BaseStats(),
+        s1_lvl: int = 1,
+        s2_lvl: int = 0,
+    ):
+        s1 = JessieS1(s1_lvl)
+        s2 = JessieS2(s2_lvl)
+
+        super().__init__(
+            skills=[s1, s2],
+            stats=stats,
+        )

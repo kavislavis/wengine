@@ -1,0 +1,77 @@
+from typing import List
+
+from src.base import (
+    Kinded,
+    TroopKind,
+    BattleReport,
+)
+from src.fight import Fighter, calculate_attack_kills
+
+
+def pvp_fight(attacker: Fighter, defender: Fighter):
+    min_army_troops = min(attacker.army.troop_count(), defender.army.troop_count())
+
+    attacker.skills.on_fight(attacker.kinded_left())
+    defender.skills.on_fight(defender.kinded_left())
+
+    round_index = 0
+    while attacker.total_left() > 0 and defender.total_left() > 0:
+        print(
+            f"round {round_index} |", attacker.troops_str(), "vs", defender.troops_str()
+        )
+
+        attacker.skills.on_new_round(round_index, attacker.kinded_left())
+        defender.skills.on_new_round(round_index, defender.kinded_left())
+
+        # fatigue_mul = 1 - round_index / 10000
+        fatigue_mul = 1
+
+        # attacker -> defender
+        attacker_kills: List[Kinded[int]] = []
+        for kind in TroopKind:
+            kills = calculate_attack_kills(
+                round_index=round_index,
+                kind=kind,
+                attacker=attacker,
+                defender=defender,
+                min_army_troops=min_army_troops,
+            )
+
+            attacker_kills.append(kills)
+
+        # defender -> attacker
+        defender_kills: List[Kinded[int]] = []
+        for kind in TroopKind:
+            kills = calculate_attack_kills(
+                round_index=round_index,
+                kind=kind,
+                attacker=defender,
+                defender=attacker,
+                min_army_troops=min_army_troops,
+            )
+
+            defender_kills.append(kills)
+
+        for kills in attacker_kills:
+            defender.dead.infantry += kills.infantry * fatigue_mul
+            defender.dead.lancers += kills.lancers * fatigue_mul
+            defender.dead.marksmen += kills.marksmen * fatigue_mul
+
+        for kills in defender_kills:
+            attacker.dead.infantry += kills.infantry * fatigue_mul
+            attacker.dead.lancers += kills.lancers * fatigue_mul
+            attacker.dead.marksmen += kills.marksmen * fatigue_mul
+
+        print(f"dead round {round_index}", defender.dead)
+        print(f"dead round {round_index}", attacker.dead)
+
+        round_index += 1
+        print("")
+
+    print("Attacker left", attacker.troops_str(), "total", attacker.total_left())
+    print("Defender left", defender.troops_str(), "total", defender.total_left())
+
+    return BattleReport(
+        left_attacker=attacker.kinded_left(),
+        left_defender=defender.kinded_left(),
+    )
