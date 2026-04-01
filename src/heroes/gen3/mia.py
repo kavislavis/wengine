@@ -167,6 +167,7 @@ class Mia(SSRHero):
         s2_rng: SkillRng = random,
         s3_rng: SkillRng = random,
         widget_lvl: int = 0,
+        **kwargs,
     ):
         s1 = MiaS1(s1_lvl, s1_rng)
         s2 = MiaS2(s2_lvl, s2_rng)
@@ -176,6 +177,7 @@ class Mia(SSRHero):
             skills=[s1, s2, s3],
             stats=stats,
             widget_lvl=widget_lvl,
+            **kwargs,
         )
 
     def widget_buff(self) -> WidgetBuff:

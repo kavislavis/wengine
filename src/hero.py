@@ -17,6 +17,7 @@ class Hero:
         self,
         skills: List[HeroSkill],
         stats: BaseStats = BaseStats(),
+        **kwargs,
     ):
         self.skills = skills
         self.stats = stats
@@ -33,8 +34,9 @@ class SSRHero(Hero):
         skills: List[HeroSkill],
         stats: BaseStats = BaseStats(),
         widget_lvl: int = 0,
+        **kwargs,
     ):
-        super().__init__(skills, stats)
+        super().__init__(skills, stats, **kwargs)
         self.widget_lvl = widget_lvl
 
     def widget_buff(self) -> WidgetBuff: ...

@@ -67,6 +67,7 @@ class Bahiti(Hero):
         s1_lvl: int = 0,
         s2_lvl: int = 0,
         s2_rng: SkillRng = random,
+        **kwargs,
     ):
         s1 = BahitiS1(s1_lvl)
         s2 = BahitiS2(s2_lvl, s2_rng)
@@ -74,4 +75,5 @@ class Bahiti(Hero):
         super().__init__(
             skills=[s1, s2],
             stats=stats,
+            **kwargs,
         )

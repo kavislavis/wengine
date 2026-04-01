@@ -82,6 +82,7 @@ class Logan(SSRHero):
         s2_lvl: int = 0,
         s3_lvl: int = 0,
         widget_lvl: int = 0,
+        **kwargs,
     ):
         s1 = LoganS1(s1_lvl)
         s2 = LoganS2(s2_lvl)
@@ -91,6 +92,7 @@ class Logan(SSRHero):
             skills=[s1, s2, s3],
             stats=stats,
             widget_lvl=widget_lvl,
+            **kwargs,
         )
 
     def widget_buff(self) -> WidgetBuff:

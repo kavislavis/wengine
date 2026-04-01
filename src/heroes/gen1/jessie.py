@@ -61,6 +61,7 @@ class Jessie(Hero):
         stats: BaseStats = BaseStats(),
         s1_lvl: int = 0,
         s2_lvl: int = 0,
+        **kwargs,
     ):
         s1 = JessieS1(s1_lvl)
         s2 = JessieS2(s2_lvl)
@@ -68,4 +69,5 @@ class Jessie(Hero):
         super().__init__(
             skills=[s1, s2],
             stats=stats,
+            **kwargs,
         )

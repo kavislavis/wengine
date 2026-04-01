@@ -37,10 +37,12 @@ class Ling(Hero):
         self,
         stats: BaseStats = BaseStats(),
         s1_lvl: int = 0,
+        **kwargs,
     ):
         s1 = LingS1(s1_lvl)
 
         super().__init__(
             skills=[s1],
             stats=stats,
+            **kwargs,
         )

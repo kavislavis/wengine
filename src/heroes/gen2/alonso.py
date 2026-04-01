@@ -8,7 +8,7 @@ from src.skills import (
     OnNewRoundData,
     GetMulData,
     OnAttackData,
-    GetSkillKillsData,
+    GetSkillKillsData, OnFightData,
 )
 from src.tables import DamageStageTable, WidgetBuffTable
 
@@ -60,6 +60,10 @@ class AlonsoS2(HeroSkill):
 
     def __init__(self, level: int, rng: SkillRng):
         super().__init__(level, rng)
+        self._active_for = 0
+        self._triggered_last_turn = False
+
+    def on_fight(self, data: OnFightData):
         self._active_for = 0
         self._triggered_last_turn = False
 
@@ -150,6 +154,7 @@ class Alonso(SSRHero):
         s2_rng: SkillRng = random,
         s3_rng: SkillRng = random,
         widget_lvl: int = 0,
+        **kwargs,
     ):
         s1 = AlonsoS1(s1_lvl, s1_rng)
         s2 = AlonsoS2(s2_lvl, s2_rng)
@@ -159,6 +164,7 @@ class Alonso(SSRHero):
             skills=[s1, s2, s3],
             stats=stats,
             widget_lvl=widget_lvl,
+            **kwargs,
         )
 
     def widget_buff(self) -> WidgetBuff:

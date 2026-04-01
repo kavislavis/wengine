@@ -123,6 +123,7 @@ class Molly(SSRHero):
         s1_rng: SkillRng = random,
         s2_rng: SkillRng = random,
         widget_lvl: int = 0,
+        **kwargs,
     ):
         s1 = MollyS1(s1_lvl, s1_rng)
         s2 = MollyS2(s2_lvl, s2_rng)
@@ -132,6 +133,7 @@ class Molly(SSRHero):
             skills=[s1, s2, s3],
             stats=stats,
             widget_lvl=widget_lvl,
+            **kwargs,
         )
 
     def widget_buff(self) -> WidgetBuff:

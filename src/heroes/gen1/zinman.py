@@ -61,6 +61,7 @@ class Zinman(SSRHero):
         s1_lvl: int = 0,
         s3_lvl: int = 0,
         widget_lvl: int = 0,
+        **kwargs,
     ):
         s1 = ZinmanS1(s1_lvl)
         s3 = ZinmanS3(s3_lvl)
@@ -69,6 +70,7 @@ class Zinman(SSRHero):
             skills=[s1, s3],
             stats=stats,
             widget_lvl=widget_lvl,
+            **kwargs,
         )
 
     def widget_buff(self) -> WidgetBuff:

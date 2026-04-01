@@ -30,6 +30,11 @@ class AhmoseS1(HeroSkill):
         self._active_for = 0
         self._triggered_last_turn = False
 
+    # def on_fight(self, data: OnFightData):
+    #     self._attacked = 0
+    #     self._active_for = 0
+    #     self._triggered_last_turn = False
+
     def on_new_round(self, data: OnNewRoundData):
         if self.level == 0:
             return
@@ -122,6 +127,10 @@ class AhmoseS3(HeroSkill):
         self._target = TroopKind.INFANTRY
         self._triggered_last_turn = False
 
+    def on_fight(self, data: OnFightData):
+        self._active_for = 0
+        self._triggered_last_turn = False
+
     def on_new_round(self, data: OnNewRoundData):
         if self.level == 0:
             return
@@ -177,6 +186,7 @@ class Ahmose(SSRHero):
         s2_lvl: int = 0,
         s3_lvl: int = 0,
         widget_lvl: int = 0,
+        **kwargs,
     ):
         s1 = AhmoseS1(s1_lvl)
         s2 = AhmoseS2(s2_lvl)
@@ -186,6 +196,7 @@ class Ahmose(SSRHero):
             skills=[s1, s2, s3],
             stats=stats,
             widget_lvl=widget_lvl,
+            **kwargs,
         )
 
     def widget_buff(self) -> WidgetBuff:
