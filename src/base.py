@@ -16,9 +16,6 @@ class FightMode(StrEnum):
     RALLY = "rally"
 
 
-
-
-
 T = TypeVar("T")
 
 
@@ -90,4 +87,3 @@ class BattleReport:
     total_rounds: int
     left_attacker: Kinded[float]
     left_defender: Kinded[float]
-

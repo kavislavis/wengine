@@ -3,7 +3,14 @@ import random
 from src.base import BaseStats, TroopKind
 from src.damage_stage_table import DamageStageTable
 from src.hero import Hero
-from src.skills import HeroSkill, SkillRng, OnNewRoundData, GetMulData, OnAttackData, OnFightData
+from src.skills import (
+    HeroSkill,
+    SkillRng,
+    OnNewRoundData,
+    GetMulData,
+    OnAttackData,
+    OnFightData,
+)
 
 
 class GregS1(HeroSkill):
