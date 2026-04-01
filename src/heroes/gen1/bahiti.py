@@ -1,6 +1,6 @@
 import random
 
-from src.base import HeroSkill, BaseStats, Kinded, DamageStage, TroopKind
+from src.base import HeroSkill, BaseStats, Kinded, DamageStage, TroopKind, SkillRng
 from src.damage_stage_table import DamageStageTable
 from src.hero import Hero
 
@@ -43,6 +43,9 @@ class BahitiS2(HeroSkill):
         5: 0.50,
     }
 
+    def __init__(self, level: int, rng: SkillRng = random):
+        super().__init__(level, rng)
+
     def get_mul(
         self,
         round_index: int,
@@ -54,7 +57,7 @@ class BahitiS2(HeroSkill):
             return 0
 
         if stage is DamageStageTable.bahiti_s2:
-            if random.random() > 0.5:
+            if self._rng.random() < 0.5:
                 return self._mul_map[self.level]
 
         return 0
@@ -67,11 +70,12 @@ class Bahiti(Hero):
     def __init__(
         self,
         stats: BaseStats = BaseStats(),
-        s1_lvl: int = 1,
+        s1_lvl: int = 0,
         s2_lvl: int = 0,
+        s2_rng: SkillRng = random,
     ):
         s1 = BahitiS1(s1_lvl)
-        s2 = BahitiS2(s2_lvl)
+        s2 = BahitiS2(s2_lvl, s2_rng)
 
         super().__init__(
             skills=[s1, s2],

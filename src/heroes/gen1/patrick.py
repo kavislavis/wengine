@@ -68,7 +68,7 @@ class Patrick(Hero):
     def __init__(
         self,
         stats: BaseStats = BaseStats(),
-        s1_lvl: int = 1,
+        s1_lvl: int = 0,
         s2_lvl: int = 0,
     ):
         s1 = PatrickS1(s1_lvl)

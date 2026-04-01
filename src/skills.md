@@ -13,9 +13,23 @@
 * Patrick
 * Seo
 * Ling
+* Molly
 
-Molly ?
 Zinman ?
+Jero
+Nat ?
+
+#### Gen 2
+
+Flint Philly Alonso
+
+#### Gen 3
+
+Logan Mia Greg
+
+#### Gen 4
+
+Ahmose Reina Lynn
 
 ### Jessie
 
@@ -78,7 +92,7 @@ Lumak S1 multiplies with Sergey S1
 Patrick S1 multiplies with Sergey
 Lumak S1 multiplies with Patrick S1
 Sergey S1 multiplies with Sergey S2
-Sergey 
+Sergey
 
 Sergey S1 adds with Bahiti S1
 

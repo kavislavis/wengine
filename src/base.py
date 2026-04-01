@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+import random
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import TypeVar, Generic, Mapping, Optional, List, Type
+from typing import TypeVar, Generic, Mapping, Optional, List, Type, Protocol
 
 
 class TroopKind(StrEnum):
@@ -115,7 +116,6 @@ class BattleReport:
     left_defender: Kinded[float]
 
 
-
 class DamageStage(StrEnum):
     # Troops skills
     TROOP_DAMAGE = "troop_damage"
@@ -148,7 +148,6 @@ class DamageStage(StrEnum):
     EXTRA_DAMAGE_DOWN = "extra_damage_down"
 
     EXTRA_DAMAGE = "extra_damage"
-
 
 
 class Skill:
@@ -218,12 +217,18 @@ class Skill:
     #     return 0
 
 
+class SkillRng(Protocol):
+    def random(self) -> float: ...
+
+
 class HeroSkill(Skill):
     level: int
+    _rng: SkillRng
 
-    def __init__(self, level: int):
+    def __init__(self, level: int, rng: SkillRng = random):
         super().__init__()
         self.level = level
+        self._rng = rng
 
 
 class SkillSet(Skill):

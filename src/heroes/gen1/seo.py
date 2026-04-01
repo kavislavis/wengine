@@ -39,7 +39,7 @@ class Seo(Hero):
     def __init__(
         self,
         stats: BaseStats = BaseStats(),
-        s1_lvl: int = 1,
+        s1_lvl: int = 0,
     ):
         s1 = SeoS1(s1_lvl)
 

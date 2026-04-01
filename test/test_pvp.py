@@ -4,12 +4,16 @@ from src.base import (
     Kinded,
     Army,
     BaseStats,
+    SkillRng,
 )
 from src.fight import Fighter
 from src.fights.pvp import pvp_fight
+from src.heroes.gen1.bahiti import Bahiti
+from src.heroes.gen1.jasser import Jasser
 from src.heroes.gen1.jessie import Jessie
 from src.heroes.gen1.ling import Ling
 from src.heroes.gen1.lumak import Lumak
+from src.heroes.gen1.molly import Molly
 from src.heroes.gen1.patrick import Patrick
 from src.heroes.gen1.seo import Seo
 from src.heroes.gen1.sergey import Sergey
@@ -18,7 +22,21 @@ from src.troops import (
     MarksmenT6,
     LancersT9,
     MarksmenT9,
+    LancersT8,
+    MarksmenT8,
 )
+
+
+class TestRng(SkillRng):
+    def __init__(self, result: float):
+        self.result = result
+
+    def random(self) -> float:
+        return self.result
+
+
+_false_rng = TestRng(1)
+_true_rng = TestRng(0)
 
 
 def test_sergey():
@@ -293,3 +311,190 @@ def test_sergey_ling_2():
     # If Ling multiplied with both Sergey S1, the number of survivors would be
     # 68.93 and not 69.04
     assert math.ceil(report.left_defender.infantry) == 70
+
+
+def test_molly():
+    attacker = Fighter(
+        army=Army(
+            infantry={},
+            lancers={},
+            marksmen={MarksmenT6: 100},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(),
+            lancers=BaseStats(),
+            marksmen=BaseStats(169.8, 142.1, 141.7, 114.5),
+        ),
+        heroes=(
+            None,
+            Molly(s1_lvl=0, s2_lvl=3, s3_lvl=3, s2_rng=_true_rng),
+            None,
+        ),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT1: 100},
+            lancers={LancersT8: 18_000},
+            marksmen={MarksmenT8: 23_000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(102.3, 119.0, 23.6, 36.6),
+            lancers=BaseStats(108.9, 108.9, 23.4, 18.3),
+            marksmen=BaseStats(153.3, 136.0, 65.5, 27.7),
+        ),
+        heroes=(None, None, None),
+    )
+
+    report = pvp_fight(attacker, defender)
+    # Molly S2 & S3 multiply. If they added this would be 83
+    assert math.ceil(report.left_defender.infantry) == 82
+
+
+def test_molly_seo_1():
+    attacker = Fighter(
+        army=Army(
+            infantry={},
+            lancers={},
+            marksmen={MarksmenT6: 100},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(),
+            lancers=BaseStats(),
+            marksmen=BaseStats(224.0, 196.3, 141.7, 114.5),
+        ),
+        heroes=(
+            None,
+            Molly(
+                s1_lvl=0,
+                s2_lvl=3,
+                s3_lvl=3,
+                s2_rng=_true_rng,
+            ),
+            Seo(s1_lvl=3),
+        ),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT1: 100},
+            lancers={LancersT8: 18_000},
+            marksmen={MarksmenT8: 23_000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(102.3, 119.0, 23.6, 36.6),
+            lancers=BaseStats(108.9, 108.9, 23.4, 18.3),
+            marksmen=BaseStats(153.3, 136.0, 65.5, 27.7),
+        ),
+        heroes=(None, None, None),
+    )
+
+    report = pvp_fight(attacker, defender)
+    # Molly S2 & Seo S1 multiply. If they added this would be 76
+    assert math.ceil(report.left_defender.infantry) == 75
+
+
+def test_molly_seo_2():
+    attacker = Fighter(
+        army=Army(
+            infantry={},
+            lancers={},
+            marksmen={MarksmenT6: 99},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(),
+            lancers=BaseStats(),
+            marksmen=BaseStats(224.0, 196.3, 141.7, 114.5),
+        ),
+        heroes=(
+            None,
+            Molly(s1_lvl=0, s2_lvl=3, s3_lvl=3, s2_rng=_true_rng),
+            Seo(s1_lvl=3),
+        ),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT1: 100},
+            lancers={LancersT8: 18_000},
+            marksmen={MarksmenT8: 23_000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(102.3, 119.0, 23.6, 36.6),
+            lancers=BaseStats(108.9, 108.9, 23.4, 18.3),
+            marksmen=BaseStats(153.3, 136.0, 65.5, 27.7),
+        ),
+        heroes=(None, None, None),
+    )
+
+    report = pvp_fight(attacker, defender)
+    # Molly S3 & Seo S1 multiply. If they added this would be 76
+    assert math.ceil(report.left_defender.infantry) == 75
+
+
+def test_molly_jasser():
+    attacker = Fighter(
+        army=Army(
+            infantry={},
+            lancers={},
+            marksmen={MarksmenT6: 100},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(),
+            lancers=BaseStats(),
+            marksmen=BaseStats(230.4, 202.8, 144.3, 114.5),
+        ),
+        heroes=(None, Molly(s3_lvl=3), Jasser(s1_lvl=3)),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT1: 100},
+            lancers={LancersT8: 18_000},
+            marksmen={MarksmenT8: 23_000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(102.3, 119.0, 23.6, 36.6),
+            lancers=BaseStats(108.9, 108.9, 23.4, 18.3),
+            marksmen=BaseStats(153.3, 136.0, 65.5, 27.7),
+        ),
+        heroes=(None, None, None),
+    )
+
+    report = pvp_fight(attacker, defender)
+    # Molly S3 adds with Jasser S1. If they multiplied this would be 79.77, not 80.12
+    assert math.ceil(report.left_defender.infantry) == 81
+
+
+def test_molly_bahiti():
+    attacker = Fighter(
+        army=Army(
+            infantry={},
+            lancers={},
+            marksmen={MarksmenT6: 1010},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(),
+            lancers=BaseStats(),
+            marksmen=BaseStats(95.9, 78.6, 30.9, 25.1),
+        ),
+        heroes=(None, None, None),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT1: 100},
+            lancers={LancersT9: 10_000},
+            marksmen={MarksmenT9: 70_000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(128.8, 153.1, 116.9, 131.2),
+            lancers=BaseStats(253.5, 244.6, 117.1, 115.0),
+            marksmen=BaseStats(273.2, 245.6, 229.2, 119.8),
+        ),
+        heroes=(None, Molly(s1_lvl=3, s1_rng=_true_rng), Bahiti(s1_lvl=4)),
+    )
+
+    report = pvp_fight(attacker, defender)
+    # Molly S1 adds with Bahiti S1. Multiplication would leave 83.35 survivors, not 82.8
+    assert math.ceil(report.left_defender.infantry) == 83
