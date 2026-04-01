@@ -8,7 +8,8 @@ from src.skills import (
     OnNewRoundData,
     GetMulData,
     OnAttackData,
-    GetSkillKillsData, OnFightData,
+    GetSkillKillsData,
+    OnFightData,
 )
 from src.tables import DamageStageTable, WidgetBuffTable
 

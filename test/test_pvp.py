@@ -27,8 +27,8 @@ from src.heroes.gen3.logan import Logan
 from src.heroes.gen3.mia import Mia
 from src.heroes.gen4.ahmose import Ahmose
 from src.heroes.gen4.lynn import Lynn
-from src.skills import SkillRng
-from src.troop_skills import MarksmenT7Skill
+from src.skills import SkillRng, Skill
+from src.troop_skills import MarksmenT7Skill, LancersT7Skill
 from src.troops import (
     InfantryT1,
     MarksmenT6,
@@ -40,6 +40,7 @@ from src.troops import (
     InfantryT9,
     InfantryT8,
     LancersT1,
+    MarksmenT1,
 )
 
 
@@ -56,9 +57,21 @@ _true_rng = TestRng(0)
 
 
 def set_valley_rng(fighter: Fighter, rng: SkillRng):
-    volley: Optional[MarksmenT7Skill] = None
+    volley: Optional[Skill] = None
     for skill in fighter.skills.skills:
         if isinstance(skill, MarksmenT7Skill):
+            volley = skill
+            break
+
+    assert volley is not None
+
+    volley._rng = rng
+
+
+def set_ambusher_rng(fighter: Fighter, rng: SkillRng):
+    volley: Optional[Skill] = None
+    for skill in fighter.skills.skills:
+        if isinstance(skill, LancersT7Skill):
             volley = skill
             break
 
@@ -1244,6 +1257,7 @@ def test_volley_1():
     # (98.027 or 98.106)
     assert math.ceil(report.left_defender.infantry) == 99
 
+
 def test_volley2():
     attacker = Fighter(
         army=Army(
@@ -1278,3 +1292,36 @@ def test_volley2():
 
     # Volley multiplies with mm t1 skill (98.979) and not add (99.026)
     assert math.ceil(report.left_defender.infantry) == 99
+
+
+def test_ambusher():
+    attacker = Fighter(
+        army=Army(
+            infantry={},
+            lancers={LancersT8: 100},
+            marksmen={},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(),
+            lancers=BaseStats(),
+            marksmen=BaseStats(96.9, 78.6, 30.9, 25.1),
+        ),
+        heroes=(None, None, None),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT1: 100},
+            lancers={LancersT9: 10_000},
+            marksmen={MarksmenT1: 70_000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(133.5, 157.8, 129.2, 147.4),
+            lancers=BaseStats(210.7, 185.8, 146.2, 122.9),
+            marksmen=BaseStats(247.4, 213.3, 151.9, 120.7),
+        ),
+        heroes=(None, None, Seo(s1_lvl=3)),
+    )
+
+    set_ambusher_rng(attacker, _true_rng)
+    report = pvp_fight(attacker, defender)

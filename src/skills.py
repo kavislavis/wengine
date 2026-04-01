@@ -68,6 +68,7 @@ class GetPreferredTargetData:
 @dataclass
 class OnAttackData:
     mode: FightMode
+    chance: float
     round_index: int
     kind: TroopKind
     target: TroopKind
@@ -77,6 +78,7 @@ class OnAttackData:
 @dataclass
 class GetMulData:
     mode: FightMode
+    chance: float
     round_index: int
     stage: DamageStage
     attacker: TroopKind
@@ -120,8 +122,12 @@ class Skill:
     def on_new_round(self, data: OnNewRoundData):
         pass
 
-    def get_preferred_target(self, data: GetPreferredTargetData) -> Optional[TroopKind]:
-        return None
+    def get_preferred_target(self, data: GetPreferredTargetData) -> Kinded[int]:
+        return Kinded[int](
+            infantry=0,
+            lancers=0,
+            marksmen=0,
+        )
 
     def on_attack(self, data: OnAttackData) -> bool:
         return False
@@ -167,12 +173,21 @@ class SkillSet(Skill):
         for skill in self.skills:
             skill.on_new_round(data=data)
 
-    def get_preferred_target(self, data: GetPreferredTargetData) -> Optional[TroopKind]:
-        for skill in self.skills:
-            if target := skill.get_preferred_target(data=data):
-                return target
+    def get_preferred_target(self, data: GetPreferredTargetData) -> Kinded[int]:
+        attack_chances: Kinded[int] = Kinded[int](
+            infantry=0,
+            lancers=0,
+            marksmen=0,
+        )
 
-        return None
+        for skill in self.skills:
+            chances = skill.get_preferred_target(data=data)
+
+            attack_chances.infantry += chances.infantry
+            attack_chances.lancers += chances.lancers
+            attack_chances.marksmen += chances.marksmen
+
+        return attack_chances
 
     def on_attack(self, data: OnAttackData) -> bool:
         skip_attack = []

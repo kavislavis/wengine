@@ -1,6 +1,6 @@
 import math
 from collections import defaultdict
-from typing import Optional, List
+from typing import List
 
 from src.base import Kinded, TroopKind, FightMode
 from src.fighter import Fighter
@@ -14,7 +14,8 @@ from src.skills import (
     GetPreferredTargetData,
 )
 
-_dog_enabled = False
+# _dog_enabled = False
+_dog_enabled = True
 
 
 def dog(*data):
@@ -23,6 +24,7 @@ def dog(*data):
 
 
 def calculate_skill_kills(
+    attack_chance: float,
     mode: FightMode,
     round_index: int,
     kind: TroopKind,
@@ -37,6 +39,7 @@ def calculate_skill_kills(
         return attacker_skills.get_mul(
             GetMulData(
                 mode=mode,
+                chance=attack_chance,
                 round_index=round_index,
                 stage=stage,
                 attacker=kind,
@@ -49,6 +52,7 @@ def calculate_skill_kills(
         return defender_skills.get_mul(
             GetMulData(
                 mode=mode,
+                chance=attack_chance,
                 round_index=round_index,
                 stage=stage,
                 attacker=kind,
@@ -61,6 +65,7 @@ def calculate_skill_kills(
         return defender_skills.get_dodge_mul(
             GetMulData(
                 mode=mode,
+                chance=attack_chance,
                 round_index=round_index,
                 stage=stage,
                 attacker=kind,
@@ -192,41 +197,25 @@ def calculate_skill_kills(
     return final_kills
 
 
-def calculate_attack_kills(
+def calculate_chanced_attack_kills(
     mode: FightMode,
+    attack_chance: float,
     round_index: int,
+    effective_count: TroopKind,
     kind: TroopKind,
+    target: TroopKind,
     attacker: Fighter,
     defender: Fighter,
-    min_army_troops: int,
     curses_on_attacker: defaultdict[int, List[Curse]],
     curses_on_defender: defaultdict[int, List[Curse]],
-) -> Kinded[int]:
-    result = Kinded[int](infantry=0, lancers=0, marksmen=0)
+) -> float:
+    result = 0
 
-    attacking_troops = attacker.kind_left(kind)
-    if attacking_troops <= 0:
-        return result
-
-    effective_count = math.ceil((attacking_troops**0.5) * (min_army_troops**0.5))
-
-    target: Optional[TroopKind] = attacker.skills.get_preferred_target(
-        GetPreferredTargetData(
-            mode=mode,
-            attacker=kind,
-        )
-    )
-    if not target or defender.army.kind_count(target) <= 0:
-        target: TroopKind = defender.frontline()
-
-    # How would I converge the ambusher?
-    # E.g. ambusher gives 20% chance to strike marksmen
-    # so 20% of effective count goes to mm if present, 80% to frontline
-
-    dog(kind, "->", target)
+    dog(kind, "->", target, f"{attack_chance * 100:.2f}%")
     skip_attack = attacker.skills.on_attack(
         OnAttackData(
             mode=mode,
+            chance=attack_chance,
             round_index=round_index,
             kind=kind,
             target=target,
@@ -253,6 +242,7 @@ def calculate_attack_kills(
     )
 
     skill_kills = calculate_skill_kills(
+        attack_chance=attack_chance,
         mode=mode,
         round_index=round_index,
         kind=kind,
@@ -264,5 +254,66 @@ def calculate_attack_kills(
         curses_on_defender=curses_on_defender,
     )
 
-    result[target] += skill_kills
+    return skill_kills
+
+
+def calculate_attack_kills(
+    mode: FightMode,
+    round_index: int,
+    kind: TroopKind,
+    attacker: Fighter,
+    defender: Fighter,
+    min_army_troops: int,
+    curses_on_attacker: defaultdict[int, List[Curse]],
+    curses_on_defender: defaultdict[int, List[Curse]],
+) -> Kinded[int]:
+    result = Kinded[int](infantry=0, lancers=0, marksmen=0)
+    attacking_troops = attacker.kind_left(kind)
+    if attacking_troops <= 0:
+        return result
+
+    effective_count = math.ceil((attacking_troops**0.5) * (min_army_troops**0.5))
+
+    target_chances: Kinded[int] = attacker.skills.get_preferred_target(
+        GetPreferredTargetData(
+            mode=mode,
+            attacker=kind,
+        )
+    )
+
+    chance_to_frontline = 100
+    chances: Kinded[int] = Kinded[int](infantry=0, lancers=0, marksmen=0)
+
+    for tk in TroopKind:
+        chance = target_chances[tk]
+        if chance > 0 and defender.army.kind_count(tk) > 0:
+            chance_to_frontline -= chance
+            chances[tk] = chance
+
+    attacks = [
+        (defender.frontline(), chance_to_frontline),
+        (TroopKind.INFANTRY, chances.infantry),
+        (TroopKind.LANCERS, chances.lancers),
+        (TroopKind.MARKSMEN, chances.marksmen),
+    ]
+
+    for target, chance in attacks:
+        if chance == 0:
+            continue
+
+        kills = calculate_chanced_attack_kills(
+            mode=mode,
+            attack_chance=chance / 100,
+            round_index=round_index,
+            effective_count=effective_count,
+            kind=kind,
+            target=target,
+            attacker=attacker,
+            defender=defender,
+            curses_on_attacker=curses_on_attacker,
+            curses_on_defender=curses_on_defender,
+        )
+
+        result[target] += kills
+
     return result

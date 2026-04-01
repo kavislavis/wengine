@@ -1,6 +1,4 @@
-from typing import Optional
-
-from src.base import TroopKind
+from src.base import TroopKind, Kinded, FightMode
 from src.skills import Skill, GetMulData, GetPreferredTargetData
 from src.tables import DamageStageTable
 
@@ -50,12 +48,27 @@ class LancersT1Skill(Skill):
 class LancersT7Skill(Skill):
     name = "Ambusher"
 
-    def get_preferred_target(self, data: GetPreferredTargetData) -> Optional[TroopKind]:
+    def get_preferred_target(self, data: GetPreferredTargetData) -> Kinded[int]:
         if data.attacker == TroopKind.LANCERS:
-            if self._rng.random() < 0.2:
-                return TroopKind.MARKSMEN
+            if data.mode == FightMode.CONVERGE:
+                return Kinded[float](
+                    infantry=0,
+                    lancers=0,
+                    marksmen=20,
+                )
 
-        return None
+            if self._rng.random() < 0.2:
+                return Kinded[float](
+                    infantry=0,
+                    lancers=0,
+                    marksmen=100,
+                )
+
+        return Kinded[float](
+            infantry=0,
+            lancers=0,
+            marksmen=0,
+        )
 
 
 class MarksmenT1Skill(Skill):
@@ -80,6 +93,9 @@ class MarksmenT7Skill(Skill):
             data.stage == DamageStageTable.marksmen_t7
             and data.attacker == TroopKind.MARKSMEN
         ):
+            if data.mode in (FightMode.CONVERGE, FightMode.CONVERGE_BEAR):
+                return 0.1
+
             if self._rng.random() < 0.1:
                 return 1
 

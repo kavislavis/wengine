@@ -69,6 +69,7 @@ def test_bear_jero():
     # Jero S3 multiplies with S1 & S2
     assert math.ceil(kills) == 81762
 
+
 def test_bear_jero_flint():
     def create_attacker() -> Fighter:
         return Fighter(
@@ -83,7 +84,7 @@ def test_bear_jero_flint():
                 marksmen=BaseStats(173.83, 146.2, 147.74, 120.5),
             ),
             heroes=(Jero(s1_lvl=3, s2_lvl=2, s3_lvl=2), None, None),
-            joiners=(Flint(s1_lvl=1), None, None, None)
+            joiners=(Flint(s1_lvl=1), None, None, None),
         )
 
     kills = bear_fight(create_attacker=create_attacker)
