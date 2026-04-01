@@ -35,15 +35,17 @@ class MiaS1(HeroSkill):
     def __init__(self, level: int, rng: SkillRng):
         super().__init__(level, rng)
 
-    def on_attack(self, data: OnAttackData):
+    def on_attack(self, data: OnAttackData) -> bool:
         if self._rng.random() < 0.5:
             round_curses = data.curses[data.round_index + 1]
             for curse in round_curses:
                 if isinstance(curse, MiaS1Curse) and curse.target == data.target:
                     curse.level = max(self.level, curse.level)
-                    return
+                    return False
 
             round_curses.append(MiaS1Curse(level=self.level, target=data.target))
+
+        return False
 
     def get_mul(self, data: GetMulData) -> float:
         if self.level == 0:
@@ -72,13 +74,15 @@ class MiaS2(HeroSkill):
     def __init__(self, level: int, rng: SkillRng):
         super().__init__(level, rng)
 
-    def on_attack(self, data: OnAttackData):
+    def on_attack(self, data: OnAttackData) -> bool:
         if self.level == 0:
-            return
+            return False
 
         if self._rng.random() < 0.2:
             self._activations += 1
             self._triggered_last_turn = True
+
+        return False
 
     def get_mul(self, data: GetMulData) -> float:
         if self.level == 0:

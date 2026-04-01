@@ -28,6 +28,8 @@ class DamageStage(StrEnum):
     NORMAL_DAMAGE_UP = "normal_damage_up"  # Reina S1
     NORMAL_DAMAGE_DOWN = "normal_damage_down"
 
+    DODGE_NORMAL_DAMAGE = "dodge_normal_damage"
+
     # That would also take BASE but generate a skill dmg increase
     SKILL_DAMAGE_UP = "skill_damage_up"
     SKILL_DAMAGE_DOWN = "skill_damage_down"
@@ -111,8 +113,8 @@ class Skill:
     def get_preferred_target(self, data: GetPreferredTargetData) -> Optional[TroopKind]:
         return None
 
-    def on_attack(self, data: OnAttackData):
-        pass
+    def on_attack(self, data: OnAttackData) -> bool:
+        return False
 
     def get_mul(self, data: GetMulData) -> float:
         return 0
@@ -159,9 +161,12 @@ class SkillSet(Skill):
 
         return None
 
-    def on_attack(self, data: OnAttackData):
+    def on_attack(self, data: OnAttackData) -> bool:
+        skip_attack = []
         for skill in self.skills:
-            skill.on_attack(data=data)
+            skip_attack.append(skill.on_attack(data=data))
+
+        return any(skip_attack)
 
     def get_mul(self, data: GetMulData) -> float:
         mul_sum = 0

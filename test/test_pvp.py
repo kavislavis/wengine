@@ -24,6 +24,7 @@ from src.heroes.gen2.philly import Philly
 from src.heroes.gen3.greg import Greg
 from src.heroes.gen3.logan import Logan
 from src.heroes.gen3.mia import Mia
+from src.heroes.gen4.ahmose import Ahmose
 from src.skills import SkillRng
 from src.troops import (
     InfantryT1,
@@ -1034,3 +1035,74 @@ def test_mia():
     report = pvp_fight(attacker, defender)
     # Nothing gets proven here, just a test for Mia S1 working correctly
     assert math.ceil(report.left_defender.infantry) == 2
+
+
+def test_ahmose_1():
+    attacker = Fighter(
+        army=Army(
+            infantry={InfantryT9: 100},
+            lancers={},
+            marksmen={MarksmenT6: 100},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(180.2, 204.5, 129.2, 147.4),
+            lancers=BaseStats(),
+            marksmen=BaseStats(181.0, 146.8, 151.9, 120.7),
+        ),
+        heroes=(Ahmose(s1_lvl=1), None, None),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT8: 1000},
+            lancers={},
+            marksmen={MarksmenT6: 1000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(64.3, 80.1, 18.3, 31.3),
+            lancers=BaseStats(),
+            marksmen=BaseStats(96.9, 78.6, 30.9, 25.1),
+        ),
+        heroes=(None, None, None),
+    )
+
+    report = pvp_fight(attacker, defender)
+    assert math.ceil(report.left_defender.infantry) == 643
+
+
+def test_ahmose_2():
+    attacker = Fighter(
+        army=Army(
+            infantry={InfantryT9: 1},
+            lancers={},
+            marksmen={},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(180.2, 204.5, 129.2, 147.4),
+            lancers=BaseStats(),
+            marksmen=BaseStats(181.0, 146.8, 151.9, 120.7),
+        ),
+        heroes=(Ahmose(s1_lvl=1), None, None),
+    )
+
+    defender = Fighter(
+        army=Army(
+            infantry={InfantryT8: 1000},
+            lancers={},
+            marksmen={MarksmenT6: 1000},
+        ),
+        bonus_score=Kinded[BaseStats](
+            infantry=BaseStats(64.3, 80.1, 18.3, 31.3),
+            lancers=BaseStats(),
+            marksmen=BaseStats(96.9, 78.6, 30.9, 25.1),
+        ),
+        heroes=(None, None, None),
+    )
+
+    report = pvp_fight(attacker, defender)
+
+    # There are two ways Ahmose S1 can be implemented:
+    # 1. Applying it every 5th attack
+    # 2. Applying it every 4th attack, but the next attack after pause doesn't count
+    # This ensures it's the latter
+    assert attacker.heroes[0].skills[0].activations() == 2

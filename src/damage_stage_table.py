@@ -44,8 +44,6 @@ class DamageStageTable:
     nat_s3 = DamageStage.LETHALITY  # test_nat_jasser
 
     # GEN 2
-    # Not TROOP_DAMAGE test_flint
-    # todo: test with Jero lead + Flint joiner
     flint_s1 = DamageStage.DAMAGE_DEALT_UP  # test_bear_jero_flint
     flint_s2 = DamageStage.ATTACK_UP
     flint_s3 = DamageStage.LETHALITY
@@ -71,6 +69,19 @@ class DamageStageTable:
     greg_s1 = DamageStage.DAMAGE_DEALT_UP  # test_greg_flint, test_bear_jero_flint
     greg_s2 = DamageStage.DAMAGE_DEALT_DOWN  # test with lumak someday
     greg_s3 = DamageStage.HEALTH
+
+    # GEN 4
+    ahmose_s1 = DamageStage.DAMAGE_TAKEN_DOWN
+    ahmose_s2 = DamageStage.DAMAGE_DEALT_UP  # pls test? maybe TROOP_DAMAGE?
+    ahmose_s3_inf = DamageStage.DAMAGE_DEALT_UP
+    ahmose_s3_target = DamageStage.DAMAGE_TAKEN_UP
+
+    reina_s1 = DamageStage.NORMAL_DAMAGE_UP
+    reina_s3 = DamageStage.SKILL_DAMAGE
+
+    lynn_s1 = DamageStage.DAMAGE_DEALT_UP
+    lynn_s2 = DamageStage.DAMAGE_DEALT_DOWN
+    lynn_s3 = DamageStage.ATTACK_UP
 
     # reina_s1 = DamageStage.NORMAL_DAMAGE_ABSORB
     #

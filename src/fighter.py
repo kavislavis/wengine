@@ -123,6 +123,8 @@ class Fighter:
                 None,
             )
 
+        self.heroes = heroes
+
         if not joiners:
             joiners = (None, None, None, None)
 

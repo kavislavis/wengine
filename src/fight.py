@@ -196,7 +196,7 @@ def calculate_attack_kills(
     # so 20% of effective count goes to mm if present, 80% to frontline
 
     dog(kind, "->", target)
-    attacker.skills.on_attack(
+    skip_attack = attacker.skills.on_attack(
         OnAttackData(
             round_index=round_index,
             kind=kind,
@@ -204,6 +204,9 @@ def calculate_attack_kills(
             curses=curses_on_defender,
         )
     )
+
+    if skip_attack:
+        return result
 
     damage = attacker.power[kind].damage
     absorb = defender.power[target].absorption

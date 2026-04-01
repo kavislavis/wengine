@@ -70,13 +70,15 @@ class AlonsoS2(HeroSkill):
 
         self._triggered_last_turn = False
 
-    def on_attack(self, data: OnAttackData):
+    def on_attack(self, data: OnAttackData) -> bool:
         if self.level == 0:
-            return
+            return False
 
         if self._rng.random() < 0.2:
             self._activations += 1
             self._triggered_last_turn = True
+
+        return False
 
     def get_mul(self, data: GetMulData) -> float:
         if self.level == 0:
