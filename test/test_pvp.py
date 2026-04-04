@@ -44,7 +44,7 @@ from src.troops import (
 )
 
 
-class TestRng(SkillRng):
+class FixedRng(SkillRng):
     def __init__(self, result: float):
         self.result = result
 
@@ -52,8 +52,8 @@ class TestRng(SkillRng):
         return self.result
 
 
-_false_rng = TestRng(1)
-_true_rng = TestRng(0)
+_false_rng = FixedRng(1)
+_true_rng = FixedRng(0)
 
 
 def set_valley_rng(fighter: Fighter, rng: SkillRng):
